@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sudoku</title>
+<meta name="claude:search" content="A mobile Sudoku puzzle game that works offline. Players fill a 9x9 grid using a number pad, pencil notes, undo, erase and hints, across five difficulty levels with a timer and mistake counter. Themes include a brown library look, a green landscape with trees and a river, and Sarajevo cobblestones, with a choice of fonts. A number-placement logic puzzle.">
+<meta name="description" content="Offline Sudoku with themes, fonts, notes, hints and five difficulty levels.">
+<meta name="theme-color" id="themeColor" content="#f4f5f9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* ---------- skins ---------- */
+:root,[data-skin="auto"],[data-skin="light"]{
+  --bg:#f4f5f9;--fg:#1c2230;--fg-muted:#6b7386;--surface:#fff;--ink:#1c2230;--muted:#6b7386;--line:#d3d7e2;--line-strong:#2b3242;
+  --accent:#3d5afe;--on-accent:#fff;--peer:#eef1fa;--same:#d5dcf7;--sel:#b9c6f6;--wrong:#d62f33;--wrong-bg:#fde6e6;
+  --given:#1c2230;--user:#3d5afe;--shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);--tshadow:none;
+}
+@media (prefers-color-scheme: dark){[data-skin="auto"]{
+  --bg:#101219;--fg:#e6e8ef;--fg-muted:#8a91a3;--surface:#191c25;--ink:#e6e8ef;--muted:#8a91a3;--line:#2c3140;--line-strong:#7d8498;
+  --accent:#8c9eff;--on-accent:#101219;--peer:#1f2436;--same:#2b3460;--sel:#3a4a90;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
+  --given:#e6e8ef;--user:#8c9eff;--shadow:none}}
+[data-skin="night"]{
+  --bg:#101219;--fg:#e6e8ef;--fg-muted:#8a91a3;--surface:#191c25;--ink:#e6e8ef;--muted:#8a91a3;--line:#2c3140;--line-strong:#7d8498;
+  --accent:#8c9eff;--on-accent:#101219;--peer:#1f2436;--same:#2b3460;--sel:#3a4a90;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
+  --given:#e6e8ef;--user:#8c9eff;--shadow:none;--tshadow:none}
+[data-skin="sepia"]{
+  --bg:#ece2c6;--fg:#3f3628;--fg-muted:#7a6d56;--surface:#f5ecd4;--ink:#3f3628;--muted:#8a7c63;--line:#ddd0ae;--line-strong:#6b5c43;
+  --accent:#9c6a2e;--on-accent:#fbf4e2;--peer:#ece0bf;--same:#e3d09f;--sel:#d8bd80;--wrong:#a4452f;--wrong-bg:#f0d5bd;
+  --given:#3f3628;--user:#8c5d22;--shadow:0 1px 2px rgba(80,60,20,.08),0 4px 14px rgba(80,60,20,.08);--tshadow:none}
+[data-skin="borges"]{
+  --bg:#2a170c;--fg:#f4e6c8;--fg-muted:#dcc6a0;--surface:#f6ecd5;--ink:#2e2118;--muted:#8a735a;--line:#ddcaa5;--line-strong:#4a3322;
+  --accent:#8a3b2a;--on-accent:#f8ecd4;--peer:#efe2c4;--same:#e6d0a2;--sel:#dab57c;--wrong:#9c3528;--wrong-bg:#f0d2c0;
+  --given:#2a1d14;--user:#74301f;--shadow:0 6px 22px rgba(10,5,2,.55);--tshadow:0 1px 3px rgba(10,5,2,.9),0 0 14px rgba(10,5,2,.55)}
+[data-skin="borges"] .title{color:#f4e6c8;letter-spacing:.2em;text-transform:uppercase;font-size:18px;font-weight:400}
+[data-skin="borges"] #board{background:linear-gradient(170deg,#f8efdb,#f0e3c5);border:1px solid #4a3322;border-radius:2px;
+  box-shadow:0 0 0 5px #f3e7cc,0 0 0 6px #6b4c33,0 14px 40px rgba(10,5,2,.65)}
+[data-skin="borges"] .cell.given .v{font-weight:400}
+[data-skin="borges"] .cover{border-radius:2px}
+[data-skin="borges"] .chip,[data-skin="borges"] .icon-btn{background:#f3e7cc;border:1px solid #6b4c33;color:#2e2118;box-shadow:0 3px 10px rgba(10,5,2,.5)}
+[data-skin="borges"] .chip{font-weight:400;letter-spacing:.06em}
+[data-skin="borges"] .tool .ic{background:radial-gradient(circle at 50% 38%,#faf2df,#eadbb9);border:1px solid #6b4c33;
+  box-shadow:inset 0 0 0 3px #f6ecd5,inset 0 0 0 4px rgba(107,76,51,.4),0 4px 12px rgba(10,5,2,.55)}
+[data-skin="borges"] .tool svg{stroke:#3a2818;stroke-width:1.5}
+[data-skin="borges"] .tool.on .ic{box-shadow:inset 0 0 0 3px #f6ecd5,inset 0 0 0 4px #8a3b2a,0 0 0 2px #f0dcb2,0 0 18px rgba(255,205,120,.45)}
+[data-skin="borges"] .tool.on svg{stroke:#8a3b2a}
+[data-skin="borges"] .tool{color:var(--fg-muted);font-weight:400;letter-spacing:.06em}
+[data-skin="borges"] .tool.on{color:var(--fg)}
+[data-skin="borges"] #pad{gap:5px}
+[data-skin="borges"] #pad button{position:relative;min-height:68px;padding:0;gap:3px;justify-content:center;border-radius:3px;
+  border:0;color:#f3e4c4;font-weight:400;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,240,215,.08) 40%,rgba(0,0,0,.18)),var(--spine,#6e2a20);
+  box-shadow:0 0 0 1px rgba(243,228,196,.22),0 4px 10px rgba(0,0,0,.55)}
+[data-skin="borges"] #pad button::before,[data-skin="borges"] #pad button::after{content:'';position:absolute;left:6px;right:6px;height:1px;background:rgba(214,178,110,.7)}
+[data-skin="borges"] #pad button::before{top:8px}[data-skin="borges"] #pad button::after{bottom:8px}
+[data-skin="borges"] #pad button small{color:#d9c49c;opacity:.75;font-size:10px}
+[data-skin="borges"] #pad button:nth-child(even){--spine:#4e3426}
+[data-skin="borges"] #pad.notes-mode button{color:#bfa983}
+[data-skin="borges"] .badge{background:#6b4c33;color:#f6ecd5}
+[data-skin="borges"] .tool.on .badge{background:#8a3b2a}
+[data-skin="nature"]{
+  --bg:#dce9d2;--fg:#1f3a28;--fg-muted:#46664f;--surface:#fbfdf7;--ink:#1f3324;--muted:#6c8471;--line:#d5e3cd;--line-strong:#2f4f39;
+  --accent:#2e7d4f;--on-accent:#fff;--peer:#ecf4e6;--same:#d2e8c8;--sel:#a9d49f;--wrong:#b23a2e;--wrong-bg:#f7dcd5;
+  --given:#1c2f22;--user:#2e7d4f;--shadow:0 1px 2px rgba(20,50,30,.08),0 4px 14px rgba(20,50,30,.1);--tshadow:0 0 6px rgba(240,248,235,.9)}
+[data-skin="sarajevo"]{
+  --bg:#5d554b;--fg:#f8f1e6;--fg-muted:#e6d9c5;--surface:#f7f0e5;--ink:#2b241e;--muted:#85786a;--line:#e0d4c2;--line-strong:#3b322a;
+  --accent:#b4631f;--on-accent:#fff8f0;--peer:#f0e5d3;--same:#ecd2ad;--sel:#dcab74;--wrong:#b3261e;--wrong-bg:#f5d5cc;
+  --given:#2b241e;--user:#a5561a;--shadow:0 2px 12px rgba(15,10,5,.4);--tshadow:0 1px 3px rgba(15,10,5,.8)}
+
+[data-skin="deepblue"]{
+  --bg:#0c1a33;--fg:#e4ecfa;--fg-muted:#8fa3c7;--surface:#12254a;--ink:#e4ecfa;--muted:#8fa3c7;--line:#223a66;--line-strong:#7f9fd6;
+  --accent:#5fa8ff;--on-accent:#0c1a33;--peer:#183160;--same:#1f4180;--sel:#2b5bb0;--wrong:#ff7b7b;--wrong-bg:#4a1f33;
+  --given:#e4ecfa;--user:#7fbaff;--shadow:0 2px 10px rgba(0,0,0,.3);--tshadow:none}
+[data-skin="galaxy"]{
+  --bg:#05060f;--fg:#e8eaff;--fg-muted:#a3a8d6;--surface:rgba(14,17,40,.82);--ink:#e8eaff;--muted:#8b90bf;--line:rgba(110,120,200,.28);--line-strong:#7a84d6;
+  --accent:#ffd36b;--on-accent:#1a1440;--peer:rgba(70,80,170,.25);--same:rgba(130,115,240,.35);--sel:rgba(255,211,107,.1);--wrong:#ff7a7a;--wrong-bg:rgba(255,80,80,.25);
+  --given:#e8eaff;--user:#ffd36b;--shadow:0 6px 24px rgba(0,0,0,.6);--tshadow:0 1px 3px #000}
+[data-skin="galaxy"] #board{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+[data-skin="galaxy"] .cell.given{background:rgba(255,255,255,.05)}
+[data-skin="galaxy"] .cell.sel{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 12px rgba(255,211,107,.25)}
+.planets .notes span{opacity:.72}
+[data-skin="galaxy"] .cell.given.peer{background:var(--peer)}[data-skin="galaxy"] .cell.given.same{background:var(--same)}[data-skin="galaxy"] .cell.given.sel{background:var(--sel)}
+[data-skin="galaxy"] .sheet,[data-skin="galaxy"] .cover{background:#10132c}
+[data-skin="galaxy"] .chip,[data-skin="galaxy"] .icon-btn,[data-skin="galaxy"] .tool .ic,[data-skin="galaxy"] #pad button{background:rgba(20,24,56,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+svg.pl{width:1em;height:1em;display:block}
+.planets .cell .v{transform:none}
+.planets .cell:not(.given) .v svg.pl{width:.82em;height:.82em}
+.planets #pad .n svg.pl{width:1.05em;height:1.05em}
+.planets .notes span svg.pl{width:1.05em;height:1.05em}
+.cage{position:absolute;pointer-events:none;border:0 dashed var(--muted);opacity:.85}
+.sum{position:absolute;top:1px;left:2px;z-index:2;font:600 clamp(7px,2.2vw,10px)/1 system-ui,sans-serif;color:var(--ink);background:var(--surface);padding:0 1px;border-radius:2px;pointer-events:none}
+#board.killer .notes{inset:8px 1px 1px 1px}
+#board{position:relative}
+#arrowLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke:var(--muted);stroke-width:.065;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.board-wrap{--pl:0px;--pt:0px;--pr:0px;--pb:0px;padding:var(--pt) var(--pr) var(--pb) var(--pl)}
+.board-wrap.clued{--pl:24px;--pt:24px;--pr:4px;--pb:4px}
+.board-wrap.clued-all{--pr:24px;--pb:24px}
+#clueLayer{position:absolute;inset:0;pointer-events:none}
+.clue{position:absolute;transform:translate(-50%,-50%);font:700 13px/1 system-ui,sans-serif;color:var(--fg);text-shadow:var(--tshadow)}
+#quadLayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.quad{position:absolute;width:calc(100% / 9 * .5);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--surface);
+  border:1px solid var(--line-strong);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;
+  font:600 clamp(7px,2.1vw,10px)/1.05 system-ui,sans-serif;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.quad span{width:50%;text-align:center}
+.quad span svg.pl{width:1.1em;height:1.1em;margin:auto}
+[data-skin="galaxy"] .quad{background:#141838}
+#pad button{position:relative}
+#pad .val{display:none}
+.planets.killer-mode #pad .val{display:block;position:absolute;top:4px;left:6px;font:600 9px/1 system-ui,sans-serif;color:var(--muted)}
+.diff.locked{opacity:.5;cursor:default}
+.diff.locked span{display:flex;align-items:center;gap:6px}
+.diff .lock{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.test-note{font-size:12px;color:var(--accent);margin:-8px 0 12px;font-weight:600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+#deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-size:auto}
+#deco svg{position:absolute;left:0;bottom:0;width:100%}
+[data-skin="borges"] #deco svg{filter:blur(.6px) saturate(.9)}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
+  padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{font-weight:700;font-size:22px;letter-spacing:.01em;text-shadow:var(--tshadow)}
+.chip{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:999px;
+  font-weight:600;font-size:14px;box-shadow:var(--shadow)}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.icon-btn svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.status{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--fg-muted);text-shadow:var(--tshadow)}
+.status b{color:var(--fg);font-weight:700}
+.status .time{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.board-wrap{position:relative}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;background:var(--surface);
+  border:2px solid var(--line-strong);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.cell{position:relative;display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-size:calc(clamp(19px,6.2vw,30px) * var(--fs,1));font-variant-numeric:tabular-nums;transition:background-color .12s}
+.cell.c8{border-right:0}.cell.r8{border-bottom:0}
+.cell.br{border-right:2px solid var(--line-strong)}.cell.bb{border-bottom:2px solid var(--line-strong)}
+.cell .v{color:var(--user);font-weight:400;line-height:1;transform:translateY(var(--dy,0))}
+.cell.given .v{color:var(--given);font-weight:700}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.wrong{background:var(--wrong-bg)}
+.cell.wrong .v{color:var(--wrong)}
+.cell.sel{background:var(--sel)}
+.notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  place-items:center;font-size:calc(clamp(8px,2.5vw,12px) * var(--nfs,1));color:var(--muted);line-height:1}
+.roman .cell .v,.roman .notes span,.roman #pad button{letter-spacing:-.03em;white-space:nowrap}
+.roman .cell.given .v{font-weight:700}
+.notes span.hl{color:var(--accent);font-weight:700}
+.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.pop .v{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.cover{position:absolute;inset:0;border-radius:10px;background:var(--surface);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;color:var(--muted);font-weight:600;border:2px solid var(--line-strong);text-align:center;padding:20px}
+.primary{background:var(--accent);color:var(--on-accent);padding:12px 22px;border-radius:12px;font-weight:700;font-size:15px}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0;font-size:12.5px;font-weight:600;color:var(--fg-muted);
+  position:relative;text-shadow:var(--tshadow)}
+.tool .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+.tool svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool.on{color:var(--fg)}
+.tool.on .ic{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tool.on svg{stroke:var(--accent)}
+.badge{position:absolute;top:0;left:calc(50% + 11px);font-size:9px;font-weight:800;background:var(--muted);
+  color:var(--surface);border-radius:6px;padding:2px 5px;text-shadow:none;font-family:system-ui,sans-serif}
+.tool.on .badge{background:var(--accent);color:var(--on-accent)}
+.tool:active .ic,#pad button:active{transform:scale(.93)}
+button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}.tool:focus-visible{outline:none}.tool:focus-visible .ic{box-shadow:0 0 0 2px var(--accent)}
+#pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+#pad button{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 0 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:calc(clamp(21px,6.6vw,30px) * var(--pfs,1));
+  color:var(--user);box-shadow:var(--shadow);transition:transform .08s;line-height:1.1}
+#pad button small{font-size:10px;color:var(--muted);font-family:system-ui,sans-serif}
+#pad.notes-mode button{color:var(--muted)}
+#pad button.done{visibility:hidden}
+.overlay{position:fixed;inset:0;background:rgba(8,10,18,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;max-height:88vh;overflow-y:auto;
+  padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet h2{margin:0 0 4px;font-size:21px}
+.sheet h3{margin:18px 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.sheet p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.diffs{display:grid;gap:8px}
+.diff{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border:1px solid var(--line);
+  border-radius:14px;background:var(--peer);text-align:left}
+.diff b{font-size:16px;display:block}
+.diff em{font-style:normal;font-size:12px;color:var(--muted)}
+.diff span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.ghost{display:block;width:100%;margin-top:10px;padding:12px;color:var(--muted);font-weight:600}
+.win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 18px}
+.win-stats div{background:var(--peer);border-radius:12px;padding:12px 6px;text-align:center}
+.win-stats b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.win-stats small{color:var(--muted);font-size:12px}
+.sheet .primary{width:100%;margin-top:18px}
+.auto-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;
+  border:1px solid var(--line);border-radius:14px;background:var(--peer);color:var(--ink);text-align:left}
+.auto-row b{display:block;font-size:15px}
+.auto-row small{color:var(--muted);font-size:12px}
+.sw{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.auto-row.on .sw{background:var(--accent)}
+.auto-row.on .sw::after{left:21px}
+.skin .tag{font-size:10px;font-weight:700;color:var(--accent);margin-left:6px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.skin{border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;background:var(--surface);color:var(--ink)}
+.skin.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.skin .pv{height:78px;display:grid;place-items:center;position:relative;overflow:hidden}
+.skin .pv svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.skin .mini{position:relative;width:46px;height:46px;border-radius:7px;display:grid;place-items:center;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.skin .nm{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-weight:700;font-size:14px}
+.skin .nm small{font-weight:500;color:var(--muted);font-size:11px}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.font{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:var(--peer)}
+.font.on{border-color:var(--accent)}
+.font b{display:block;font-size:22px;font-weight:400;line-height:1.2}
+.font small{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
+  background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;animation:fade .2s}
+@media (min-height:820px){.app{gap:18px;padding-top:calc(env(safe-area-inset-top) + 24px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deco" aria-hidden="true"></div>
+<div class="app">
+  <header>
+    <button class="chip" id="newBtn">New game</button>
+    <div class="title">Sudoku</div>
+    <button class="icon-btn" id="setBtn" aria-label="Appearance">
+      <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/><circle cx="8.5" cy="7.5" r="1.3"/><circle cx="6.5" cy="12.5" r="1.3"/><path d="M12 2a10 10 0 0 0 0 20c1.7 0 2-1.3 1.3-2.4-.8-1.2 0-2.6 1.5-2.6H17a5 5 0 0 0 5-5C22 6.5 17.5 2 12 2z"/></svg>
+    </button>
+  </header>
+
+  <div class="status">
+    <span id="diffLabel">—</span>
+    <span>Mistakes <b id="mistakes">0</b></span>
+    <span class="time"><b id="timer">00:00</b>
+      <button class="icon-btn" id="pauseBtn" aria-label="Pause" style="width:30px;height:30px">
+        <svg viewBox="0 0 24 24" id="pauseIc"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+    </span>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" role="grid" aria-label="Sudoku board"></div>
+    <div class="cover" id="pauseCover" hidden>Paused<button class="primary" id="resumeBtn">Resume</button></div>
+    <div class="cover" id="loading" hidden><div class="spinner"></div><span id="loadingText">Generating puzzle…</span></div>
+  </div>
+
+  <div class="tools">
+    <button class="tool" id="undoBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-undo"></svg></span>Undo</button>
+    <button class="tool" id="eraseBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-erase"></svg></span>Erase</button>
+    <button class="tool" id="notesBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-notes"></svg></span><span class="badge" id="notesBadge">OFF</span>Notes</button>
+    <button class="tool" id="hintBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-hint"></svg></span>Hint</button>
+  </div>
+
+  <div id="pad"></div>
+</div>
+
+<div class="overlay" id="newSheet" hidden>
+  <div class="sheet">
+    <h2>New game</h2>
+    <p>Pick a difficulty. Every puzzle has exactly one solution.</p>
+    <div class="diffs" id="diffList"></div>
+    <button class="ghost" id="cancelNew">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay" id="setSheet" hidden>
+  <div class="sheet">
+    <h2>Appearance</h2>
+    <h3>Theme</h3>
+    <button class="auto-row" id="autoRow"><span><b>Match phone</b><small>Switches between Light and Night with your phone's setting</small></span><span class="sw"></span></button>
+    <div class="skins" id="skinList"></div>
+    <h3>Font</h3>
+    <div class="fonts" id="fontList"></div>
+    <button class="primary" id="setDone">Done</button>
+  </div>
+</div>
+
+<div class="overlay" id="winSheet" hidden>
+  <div class="sheet">
+    <h2>Solved!</h2>
+    <p id="winSub"></p>
+    <div class="win-stats">
+      <div><b id="wTime">—</b><small>Time</small></div>
+      <div><b id="wMist">0</b><small>Mistakes</small></div>
+      <div><b id="wBest">—</b><small>Best</small></div>
+    </div>
+    <button class="primary" id="winNew">New game</button>
+    <button class="ghost" id="winClose">View board</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+/*GEN*/
+// score = number of guesses a backtracking solver needs; higher means harder.
+const DIFFS = {
+  easy:   { name: 'Easy',   clues: 40, min: 0,   max: 2,   ms: 150,  note: 'Relaxed' },
+  medium: { name: 'Medium', clues: 32, min: 1,   max: 12,  ms: 200,  note: 'A little thinking' },
+  hard:   { name: 'Hard',   clues: 27, min: 12,  max: 60,  ms: 300,  note: 'Notes help' },
+  expert: { name: 'Expert', clues: 17, min: 60,  max: 250, ms: 500,  note: 'Few clues' },
+  master: { name: 'Master', clues: 17, min: 400, max: 1e9, ms: 1500, note: 'Hardest we can find' },
+  killer: { name: 'Killer', killer: true, note: 'Math sudoku: cages add up to their sum' },
+  quad:     { name: 'Quadruples', quad: true, after: 'killer', wins: 5, note: 'Circles name numbers in the 4 cells around them' },
+  arrow:    { name: 'Arrow', arrow: true, after: 'killer', wins: 5, note: 'Digits on an arrow add up to its circle' },
+  sandwich: { name: 'Sandwich', sandwich: true, after: 'killer', wins: 5, note: 'Sum of the digits between 1 and 9' },
+  xsum:     { name: 'X-Sums', xsum: true, after: 'killer', wins: 5, note: 'First digit X: the first X digits add up' },
+};
+const R = [], C = [], B = [];
+for (let i = 0; i < 81; i++) { R[i] = (i / 9) | 0; C[i] = i % 9; B[i] = ((R[i] / 3) | 0) * 3 + ((C[i] / 3) | 0); }
+const PEERS = [];
+for (let i = 0; i < 81; i++) {
+  const p = [];
+  for (let j = 0; j < 81; j++) if (j !== i && (R[j] === R[i] || C[j] === C[i] || B[j] === B[i])) p.push(j);
+  PEERS.push(p);
+}
+const popcount = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function search(grid, limit, randomize) {
+  const g = grid.slice(), rows = new Int32Array(9), cols = new Int32Array(9), boxes = new Int32Array(9);
+  for (let i = 0; i < 81; i++) { const v = g[i]; if (v) { const b = 1 << v; rows[R[i]] |= b; cols[C[i]] |= b; boxes[B[i]] |= b; } }
+  let count = 0, first = null, guesses = 0;
+  (function rec() {
+    let best = -1, bestMask = 0, bestN = 10;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const m = ~(rows[R[i]] | cols[C[i]] | boxes[B[i]]) & 0x3FE;
+      const n = popcount(m);
+      if (n < bestN) { best = i; bestMask = m; bestN = n; if (n === 0) return; if (n === 1) break; }
+    }
+    if (best < 0) { count++; if (!first) first = g.slice(); return; }
+    if (bestN > 1) guesses += bestN - 1;
+    const vals = [];
+    for (let v = 1; v <= 9; v++) if (bestMask & (1 << v)) vals.push(v);
+    if (randomize) shuffle(vals);
+    const r = R[best], c = C[best], b = B[best];
+    for (const v of vals) {
+      const bit = 1 << v;
+      g[best] = v; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+      rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c] &= ~bit; boxes[b] &= ~bit;
+      if (count >= limit) return;
+    }
+  })();
+  return { count, first, guesses };
+}
+
+function makePuzzle(target) {
+  const solution = search(new Array(81).fill(0), 1, true).first;
+  const puzzle = solution.slice();
+  let filled = 81;
+  for (const i of shuffle([...Array(81).keys()])) {
+    if (filled <= target) break;
+    const keep = puzzle[i];
+    puzzle[i] = 0;
+    if (search(puzzle, 2, false).count !== 1) puzzle[i] = keep; else filled--;
+  }
+  return { puzzle, solution, score: search(puzzle, 2, false).guesses };
+}
+
+// Keeps generating until a puzzle lands in the difficulty's score band, or time runs out (then keeps the closest).
+async function generate(diff) {
+  const d = DIFFS[diff], t0 = Date.now();
+  if (d.killer) return makeKiller();
+  if (d.quad) return makeQuadruples();
+  if (d.arrow) return makeArrow();
+  if (d.sandwich) return Object.assign(makeSandwich(), { lineType: 'sandwich' });
+  if (d.xsum) return Object.assign(makeXSums(), { lineType: 'xsum' });
+  let best = null, bestDist = Infinity, lastYield = Date.now();
+  do {
+    const p = makePuzzle(d.clues);
+    const dist = p.score < d.min ? d.min - p.score : p.score > d.max ? p.score - d.max : 0;
+    if (dist < bestDist) { best = p; bestDist = dist; }
+    if (dist === 0) break;
+    if (Date.now() - lastYield > 60) { await new Promise(r => setTimeout(r)); lastYield = Date.now(); }
+  } while (Date.now() - t0 < d.ms);
+  return best;
+}
+/*KILLER*/
+const MINS = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45], MAXS = [0, 9, 17, 24, 30, 35, 39, 42, 44, 45];
+const nbrs = i => { const a = []; if (R[i] > 0) a.push(i - 9); if (R[i] < 8) a.push(i + 9); if (C[i] > 0) a.push(i - 1); if (C[i] < 8) a.push(i + 1); return a; };
+function makeCages(sol) {
+  const cage = new Array(81).fill(-1), cells = [];
+  for (const st of shuffle([...Array(81).keys()])) {
+    if (cage[st] >= 0) continue;
+    const p = Math.random(), size = p < .38 ? 2 : p < .75 ? 3 : p < .93 ? 4 : 5, id = cells.length, mem = [st];
+    let used = 1 << sol[st]; cage[st] = id;
+    while (mem.length < size) {
+      const opts = [];
+      for (const m of mem) for (const n of nbrs(m)) if (cage[n] < 0 && !(used & (1 << sol[n]))) opts.push(n);
+      if (!opts.length) break;
+      const n = opts[(Math.random() * opts.length) | 0];
+      cage[n] = id; mem.push(n); used |= 1 << sol[n];
+    }
+    cells.push(mem);
+  }
+  for (let k = 0; k < cells.length; k++) {           // fold lone cells into a neighbouring cage
+    if (cells[k].length !== 1) continue;
+    const i = cells[k][0];
+    for (const n of nbrs(i)) {
+      const o = cage[n];
+      if (o === k || cells[o].length >= 5 || cells[o].some(j => sol[j] === sol[i])) continue;
+      cells[o].push(i); cage[i] = o; cells[k] = []; break;
+    }
+  }
+  const map = {}, out = [];
+  cells.forEach((m, k) => { if (m.length) { map[k] = out.length; out.push(m); } });
+  for (let i = 0; i < 81; i++) cage[i] = map[cage[i]];
+  return { cage, cells: out, sums: out.map(m => m.reduce((a, j) => a + sol[j], 0)) };
+}
+// Solution counter for Killer rules: sudoku + every cage sums to its total with no repeats.
+function searchK(grid, K, limit, maxNodes) {
+  const g = grid.slice(), rows = new Int32Array(9), cols = new Int32Array(9), boxes = new Int32Array(9);
+  const n = K.sums.length, cu = new Int32Array(n), cs = new Int32Array(n), cl = new Int32Array(n);
+  K.cells.forEach((m, c) => { cl[c] = m.length; });
+  for (let i = 0; i < 81; i++) { const v = g[i]; if (v) { const b = 1 << v, c = K.cage[i]; rows[R[i]] |= b; cols[C[i]] |= b; boxes[B[i]] |= b; cu[c] |= b; cs[c] += v; cl[c]--; } }
+  let count = 0, nodes = 0, aborted = false;
+  (function rec() {
+    if (++nodes > maxNodes) { aborted = true; return; }
+    let best = -1, bestMask = 0, bestN = 10;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const c = K.cage[i], m = ~(rows[R[i]] | cols[C[i]] | boxes[B[i]] | cu[c]) & 0x3FE, left = cl[c] - 1, rem = K.sums[c] - cs[c];
+      let mm = 0;
+      for (let v = 1; v <= 9; v++) if (m & (1 << v)) { const r2 = rem - v; if (left === 0 ? r2 === 0 : (r2 >= MINS[left] && r2 <= MAXS[left])) mm |= 1 << v; }
+      const k = popcount(mm);
+      if (k < bestN) { best = i; bestMask = mm; bestN = k; if (k === 0) return; if (k === 1) break; }
+    }
+    if (best < 0) { count++; return; }
+    const r = R[best], c0 = C[best], b0 = B[best], cg = K.cage[best];
+    for (let v = 1; v <= 9; v++) {
+      if (!(bestMask & (1 << v))) continue;
+      const bit = 1 << v;
+      g[best] = v; rows[r] |= bit; cols[c0] |= bit; boxes[b0] |= bit; cu[cg] |= bit; cs[cg] += v; cl[cg]--;
+      rec();
+      g[best] = 0; rows[r] &= ~bit; cols[c0] &= ~bit; boxes[b0] &= ~bit; cu[cg] &= ~bit; cs[cg] -= v; cl[cg]++;
+      if (count >= limit || aborted) return;
+    }
+  })();
+  return aborted ? limit : count;     // too slow to prove unique => treat as not unique
+}
+function makeKiller() {
+  const solution = search(new Array(81).fill(0), 1, true).first, K = makeCages(solution), puzzle = solution.slice();
+  for (const i of shuffle([...Array(81).keys()])) {
+    const keep = puzzle[i]; puzzle[i] = 0;
+    if (searchK(puzzle, K, 2, 60000) !== 1) puzzle[i] = keep;
+  }
+  return { puzzle, solution, cage: K.cage, sums: K.sums, score: 0 };
+}
+/*ENDKILLER*/
+/*QUAD*/
+// Quadruples: a circle on the corner shared by four cells lists numbers that must appear in those four cells.
+const QUAD_CELLS = p => [p, p + 1, p + 9, p + 10];          // p = top-left cell of the 2x2 block
+function makeQuads(sol, n) {
+  const spots = shuffle([...Array(64).keys()].map(k => ((k / 8) | 0) * 9 + (k % 8))).slice(0, n);
+  return spots.map(p => {
+    const vals = shuffle(QUAD_CELLS(p).map(i => sol[i]));
+    const k = Math.random() < .25 ? 2 : Math.random() < .55 ? 3 : 4;
+    return { p, d: vals.slice(0, k).sort((a, b) => a - b) };
+  });
+}
+function searchQ(grid, Q, limit, maxNodes) {
+  const g = grid.slice(), rows = new Int32Array(9), cols = new Int32Array(9), boxes = new Int32Array(9);
+  const nq = Q.length, need = Q.map(q => { const a = new Int8Array(10); q.d.forEach(v => a[v]++); return a; });
+  const have = Q.map(() => new Int8Array(10)), empty = new Int8Array(nq).fill(4), qOf = Array.from({ length: 81 }, () => []);
+  Q.forEach((q, k) => QUAD_CELLS(q.p).forEach(i => qOf[i].push(k)));
+  const place = (i, v, s) => { const b = 1 << v; if (s > 0) { rows[R[i]] |= b; cols[C[i]] |= b; boxes[B[i]] |= b; } else { rows[R[i]] &= ~b; cols[C[i]] &= ~b; boxes[B[i]] &= ~b; }
+    for (const k of qOf[i]) { have[k][v] += s; empty[k] -= s; } };
+  for (let i = 0; i < 81; i++) if (g[i]) place(i, g[i], 1);
+  const ok = (i, v) => {                       // would placing v at i still leave every touching quad satisfiable?
+    for (const k of qOf[i]) {
+      let missing = 0; const nd = need[k], hv = have[k];
+      for (let d = 1; d <= 9; d++) { const m = nd[d] - hv[d] - (d === v ? 1 : 0); if (m > 0) missing += m; }
+      if (missing > empty[k] - 1) return false;
+    }
+    return true;
+  };
+  let count = 0, nodes = 0, aborted = false;
+  (function rec() {
+    if (++nodes > maxNodes) { aborted = true; return; }
+    let best = -1, bestMask = 0, bestN = 10;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const m = ~(rows[R[i]] | cols[C[i]] | boxes[B[i]]) & 0x3FE;
+      let mm = 0;
+      for (let v = 1; v <= 9; v++) if ((m & (1 << v)) && ok(i, v)) mm |= 1 << v;
+      const k = popcount(mm);
+      if (k < bestN) { best = i; bestMask = mm; bestN = k; if (k === 0) return; if (k === 1) break; }
+    }
+    if (best < 0) { count++; return; }
+    for (let v = 1; v <= 9; v++) {
+      if (!(bestMask & (1 << v))) continue;
+      g[best] = v; place(best, v, 1);
+      rec();
+      g[best] = 0; place(best, v, -1);
+      if (count >= limit || aborted) return;
+    }
+  })();
+  return aborted ? limit : count;
+}
+function makeQuadruples() {
+  const solution = search(new Array(81).fill(0), 1, true).first, quads = makeQuads(solution, 20), puzzle = solution.slice();
+  for (const i of shuffle([...Array(81).keys()])) {
+    const keep = puzzle[i]; puzzle[i] = 0;
+    if (searchQ(puzzle, quads, 2, 40000) !== 1) puzzle[i] = keep;
+  }
+  return { puzzle, solution, quads, score: 0 };
+}
+/*ENDQUAD*/
+/*VARIANTS*/
+// Generic solver: sudoku rules + extra constraints. Each constraint lists its cells and an ok(g) check
+// that returns false as soon as the partly filled grid can no longer satisfy it.
+function searchC(grid, cons, limit, maxNodes) {
+  const g = grid.slice(), rows = new Int32Array(9), cols = new Int32Array(9), boxes = new Int32Array(9), cOf = Array.from({ length: 81 }, () => []);
+  cons.forEach(c => c.cells.forEach(i => cOf[i].push(c)));
+  for (let i = 0; i < 81; i++) { const v = g[i]; if (v) { const b = 1 << v; rows[R[i]] |= b; cols[C[i]] |= b; boxes[B[i]] |= b; } }
+  let count = 0, nodes = 0, aborted = false;
+  (function rec() {
+    if (++nodes > maxNodes) { aborted = true; return; }
+    let best = -1, bestMask = 0, bestN = 10;
+    for (let i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      const m = ~(rows[R[i]] | cols[C[i]] | boxes[B[i]]) & 0x3FE, n = popcount(m);
+      if (n < bestN) { best = i; bestMask = m; bestN = n; if (n === 0) return; if (n === 1) break; }
+    }
+    if (best < 0) { count++; return; }
+    const r = R[best], c0 = C[best], b0 = B[best], cs = cOf[best];
+    for (let v = 1; v <= 9; v++) {
+      if (!(bestMask & (1 << v))) continue;
+      const bit = 1 << v;
+      g[best] = v;
+      if (cs.every(c => c.ok(g))) { rows[r] |= bit; cols[c0] |= bit; boxes[b0] |= bit; rec(); rows[r] &= ~bit; cols[c0] &= ~bit; boxes[b0] &= ~bit; }
+      g[best] = 0;
+      if (count >= limit || aborted) return;
+    }
+  })();
+  return aborted ? limit : count;
+}
+function strip(solution, cons, maxNodes) {          // remove givens while the solution stays unique
+  const puzzle = solution.slice();
+  for (const i of shuffle([...Array(81).keys()])) {
+    const keep = puzzle[i]; puzzle[i] = 0;
+    if (searchC(puzzle, cons, 2, maxNodes) !== 1) puzzle[i] = keep;
+  }
+  return puzzle;
+}
+const LINE = (k) => k < 9 ? [...Array(9).keys()].map(c => k * 9 + c) : [...Array(9).keys()].map(r => r * 9 + (k - 9));   // rows 0-8, columns 9-17
+const LO = [0, 2, 5, 9, 14, 20, 27, 35], HI = [0, 8, 15, 21, 26, 30, 33, 35];   // smallest / largest sum of k distinct digits from 2..8
+
+// Arrow: the digits along an arrow add up to the digit in its circle.
+function arrowCon(a) {
+  return { cells: [a.c, ...a.path], ok: g => {
+    const V = g[a.c]; let s = 0, e = 0;
+    for (const p of a.path) { if (g[p]) s += g[p]; else e++; }
+    return V ? (s + e <= V && s + 9 * e >= V) : s + e <= 9;
+  } };
+}
+function makeArrow() {
+  const solution = search(new Array(81).fill(0), 1, true).first, used = new Set(), arrows = [];
+  const near = i => { const a = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const r = R[i] + dr, c = C[i] + dc; if (r >= 0 && r < 9 && c >= 0 && c < 9) a.push(r * 9 + c); } return a; };
+  for (let tries = 0; tries < 400 && arrows.length < 11; tries++) {
+    const c = (Math.random() * 81) | 0, V = solution[c];
+    if (V < 3 || used.has(c)) continue;
+    const path = []; let s = 0, cur = c;
+    while (s < V && path.length < 4) {
+      const opts = near(cur).filter(n => !used.has(n) && n !== c && !path.includes(n) && s + solution[n] <= V);
+      if (!opts.length) break;
+      cur = opts[(Math.random() * opts.length) | 0]; path.push(cur); s += solution[cur];
+    }
+    if (s !== V || path.length < 2) continue;
+    arrows.push({ c, path }); used.add(c); path.forEach(p => used.add(p));
+  }
+  const puzzle = strip(solution, arrows.map(arrowCon), 30000);
+  return { puzzle, solution, arrows, score: 0 };
+}
+
+// Sandwich: the clue is the sum of the digits between the 1 and the 9 in that row or column.
+function sandwichCon(cells, S) {
+  return { cells, ok: g => {
+    let p1 = -1, p9 = -1;
+    cells.forEach((i, k) => { if (g[i] === 1) p1 = k; else if (g[i] === 9) p9 = k; });
+    if (p1 < 0 || p9 < 0) return true;
+    const a = Math.min(p1, p9) + 1, b = Math.max(p1, p9); let s = 0, e = 0;
+    for (let k = a; k < b; k++) { const v = g[cells[k]]; if (v) s += v; else e++; }
+    return e === 0 ? s === S : (s + LO[e] <= S && s + HI[e] >= S);
+  } };
+}
+function makeSandwich() {
+  const solution = search(new Array(81).fill(0), 1, true).first, lines = [];
+  for (let k = 0; k < 18; k++) {
+    const cells = LINE(k), p1 = cells.findIndex(i => solution[i] === 1), p9 = cells.findIndex(i => solution[i] === 9);
+    let s = 0; for (let j = Math.min(p1, p9) + 1; j < Math.max(p1, p9); j++) s += solution[cells[j]];
+    lines.push({ k, side: k < 9 ? 'L' : 'T', sum: s });
+  }
+  const puzzle = strip(solution, lines.map(l => sandwichCon(LINE(l.k), l.sum)), 30000);
+  return { puzzle, solution, lines, score: 0 };
+}
+
+// X-Sums: the first digit X seen from that edge, plus the next ones, X digits in total, add up to the clue.
+function xsumCon(cells, S) {
+  return { cells, ok: g => {
+    const X = g[cells[0]]; if (!X) return true;
+    let s = 0, e = 0;
+    for (let k = 0; k < X; k++) { const v = g[cells[k]]; if (v) s += v; else e++; }
+    return e === 0 ? s === S : (s + e <= S && s + 9 * e >= S);
+  } };
+}
+const XS_CELLS = l => { const c = LINE(l.k); return (l.side === 'R' || l.side === 'B') ? c.slice().reverse() : c; };
+function makeXSums() {
+  const solution = search(new Array(81).fill(0), 1, true).first, all = [];
+  for (let k = 0; k < 18; k++) for (const side of k < 9 ? ['L', 'R'] : ['T', 'B']) {
+    const l = { k, side }, cells = XS_CELLS(l), X = solution[cells[0]];
+    let s = 0; for (let j = 0; j < X; j++) s += solution[cells[j]];
+    l.sum = s; all.push(l);
+  }
+  const lines = shuffle(all).slice(0, 22);
+  const puzzle = strip(solution, lines.map(l => xsumCon(XS_CELLS(l), l.sum)), 30000);
+  return { puzzle, solution, lines, score: 0 };
+}
+/*ENDVARIANTS*/
+/*ENDGEN*/
+
+// ---------- art ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const svgUrl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const f1 = n => n.toFixed(1);
+
+// Borges Library: a wall of old bookshelves seen straight on, in warm lamplight.
+function bookshelfScene() {
+  const W = 400, H = 860, rnd = rng(77), pick = a => a[rnd() * a.length | 0];
+  const posts = [0, 136, 266, 400], rowH = 86, plank = 6;
+  const spines = ['#3b2417', '#4a2c1c', '#6e1f1c', '#8f2a24', '#a8402e', '#e6d9bd', '#d9c7a2', '#c9a57a', '#b08458', '#243a2e', '#2f4a46',
+                  '#1f2a3a', '#1c1814', '#b97a2f', '#7a5638', '#efe7d6', '#5a3a26', '#8a6a4a', '#33291f', '#9c6b3c'];
+  let s = `<rect width="${W}" height="${H}" fill="#100a07"/>`;
+  const book = (x, base, w, h, c) => {
+    let b = `<rect x="${f1(x)}" y="${f1(base - h)}" width="${f1(w)}" height="${f1(h)}" fill="${c}"/>`;
+    const light = c > '#a' || c.startsWith('#e') || c.startsWith('#d') || c.startsWith('#c');
+    const band = light ? '#7a5a3a' : '#d8b46e';
+    if (rnd() < .65) b += `<rect x="${f1(x)}" y="${f1(base - h + 4 + rnd() * 3)}" width="${f1(w)}" height=".9" fill="${band}" opacity=".6"/>`;
+    if (rnd() < .5) b += `<rect x="${f1(x)}" y="${f1(base - 7 - rnd() * 3)}" width="${f1(w)}" height=".9" fill="${band}" opacity=".5"/>`;
+    if (w > 6 && rnd() < .3) b += `<rect x="${f1(x + 1.2)}" y="${f1(base - h * .62)}" width="${f1(w - 2.4)}" height="${f1(4 + rnd() * 6)}" fill="${light ? '#3b2a1c' : '#efe2c4'}" opacity=".35"/>`;
+    b += `<rect x="${f1(x + w - .8)}" y="${f1(base - h)}" width=".8" height="${f1(h)}" fill="#000" opacity=".35"/>`;
+    return b;
+  };
+  for (let y = 0; y < H; y += rowH) {
+    const top = y + plank, base = y + rowH;
+    for (let seg = 0; seg < 3; seg++) {
+      let x = posts[seg] + 4; const end = posts[seg + 1] - 4, gap = base - top;
+      while (x < end - 3) {
+        const r = rnd();
+        if (r < .1 && end - x > 40) {                       // a stack lying flat
+          let yy = base; const n = 3 + (rnd() * 5 | 0), w0 = 24 + rnd() * 14;
+          for (let k = 0; k < n && base - yy < gap - 12; k++) {
+            const t = 3.5 + rnd() * 3, w = w0 - rnd() * 5, c = pick(spines); yy -= t;
+            s += `<rect x="${f1(x + rnd() * 3)}" y="${f1(yy)}" width="${f1(w)}" height="${f1(t)}" fill="${c}"/><rect x="${f1(x)}" y="${f1(yy + t - .7)}" width="${f1(w)}" height=".7" fill="#000" opacity=".3"/>`;
+          }
+          x += w0 + 3; continue;
+        }
+        if (r < .2) {                                       // a matching set
+          const n = 5 + (rnd() * 8 | 0), w = 4.5 + rnd() * 3, h = gap * (.7 + rnd() * .2), c = pick(spines);
+          for (let k = 0; k < n && x + w < end; k++) { s += book(x, base, w, h, c); x += w + .3; }
+          continue;
+        }
+        if (r < .24 && end - x > 18) {                      // a leaning book
+          const w = 6 + rnd() * 3, h = gap * (.7 + rnd() * .2), c = pick(spines);
+          s += `<g transform="rotate(${f1(-10 - rnd() * 8)} ${f1(x)} ${base})">${book(x, base, w, h, c)}</g>`;
+          x += w + 9; continue;
+        }
+        if (r < .255) { x += 2 + rnd() * 6; continue; }      // a small gap
+        const w = 3.2 + rnd() * 5.8, h = gap * (.62 + rnd() * .33);
+        s += book(x, base, Math.min(w, end - x), h, pick(spines));
+        x += w + .25;
+      }
+    }
+    // shade under the plank above, then the shelf itself
+    s += `<rect x="0" y="${top}" width="${W}" height="${f1((base - top) * .55)}" fill="url(#shade)"/>`;
+    s += `<rect x="0" y="${base}" width="${W}" height="${plank}" fill="#a06a3a"/><rect x="0" y="${base}" width="${W}" height="1.4" fill="#e7b06e"/><rect x="0" y="${base + plank - 1}" width="${W}" height="1" fill="#3a2212"/>`;
+  }
+  for (const x of posts) s += `<rect x="${x - 4}" y="0" width="8" height="${H}" fill="#1b1612"/><rect x="${x - 4}" y="0" width="1.2" height="${H}" fill="#5a4a3c" opacity=".7"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="top:0;height:100%"><defs>`
+    + `<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`
+    + `<radialGradient id="warm" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#ffb860" stop-opacity=".16"/><stop offset=".6" stop-color="#2a1408" stop-opacity=".25"/><stop offset="1" stop-color="#0a0502" stop-opacity=".72"/></radialGradient></defs>`
+    + s + `<rect width="${W}" height="${H}" fill="#140a04" opacity=".22"/><rect width="${W}" height="${H}" fill="url(#warm)"/></svg>`;
+}
+
+// Galaxy: deep space, stars and a large moon.
+function galaxyScene() {
+  const W = 400, H = 860, rnd = rng(9);
+  let stars = '';
+  for (let i = 0; i < 260; i++) stars += `<circle cx="${f1(rnd() * W)}" cy="${f1(rnd() * H)}" r="${f1(.25 + rnd() * rnd() * 1.3)}" fill="#fff" opacity="${f1(.25 + rnd() * .7)}"/>`;
+  for (let i = 0; i < 9; i++) { const x = rnd() * W, y = rnd() * H, r = 2 + rnd() * 3; stars += `<path d="M${f1(x - r)} ${f1(y)}H${f1(x + r)}M${f1(x)} ${f1(y - r)}V${f1(y + r)}" stroke="#dfe6ff" stroke-width=".5" opacity=".8"/><circle cx="${f1(x)}" cy="${f1(y)}" r="1" fill="#fff"/>`; }
+  let craters = '';
+  for (let i = 0; i < 26; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 112, x = 300 + Math.cos(a) * d, y = 190 + Math.sin(a) * d, r = 2 + rnd() * rnd() * 14;
+    craters += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#9d988c" opacity=".45"/><path d="M${f1(x - r * .8)} ${f1(y - r * .45)}A${f1(r)} ${f1(r)} 0 0 1 ${f1(x + r * .8)} ${f1(y - r * .45)}" stroke="#fbf8ee" stroke-width=".8" fill="none" opacity=".45"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="top:0;height:100%"><defs>`
+    + `<radialGradient id="neb" cx=".3" cy=".7" r=".7"><stop offset="0" stop-color="#3b2a7a" stop-opacity=".45"/><stop offset="1" stop-color="#05060f" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="neb2" cx=".8" cy=".95" r=".5"><stop offset="0" stop-color="#1d4d8a" stop-opacity=".4"/><stop offset="1" stop-color="#05060f" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="halo"><stop offset=".55" stop-color="#cfd8ff" stop-opacity=".22"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="moon" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fbf9f1"/><stop offset=".7" stop-color="#d9d4c6"/><stop offset="1" stop-color="#b3ad9e"/></radialGradient>`
+    + `<radialGradient id="shadow" cx=".25" cy=".2" r="1"><stop offset=".55" stop-color="#05060f" stop-opacity="0"/><stop offset="1" stop-color="#05060f" stop-opacity=".75"/></radialGradient>`
+    + `<clipPath id="mc"><circle cx="300" cy="190" r="120"/></clipPath></defs>`
+    + `<rect width="${W}" height="${H}" fill="#05060f"/><rect width="${W}" height="${H}" fill="url(#neb)"/><rect width="${W}" height="${H}" fill="url(#neb2)"/>${stars}`
+    + `<circle cx="300" cy="190" r="200" fill="url(#halo)"/><circle cx="300" cy="190" r="120" fill="url(#moon)"/>`
+    + `<g clip-path="url(#mc)"><ellipse cx="270" cy="160" rx="38" ry="26" fill="#a9a497" opacity=".42"/><ellipse cx="322" cy="205" rx="30" ry="22" fill="#a9a497" opacity=".38"/><ellipse cx="292" cy="245" rx="22" ry="14" fill="#a9a497" opacity=".35"/><ellipse cx="340" cy="140" rx="16" ry="11" fill="#a9a497" opacity=".32"/>${craters}<circle cx="300" cy="190" r="120" fill="url(#shadow)"/></g></svg>`;
+}
+
+// Nature: hills, a winding river and trees.
+function pine(x, y, h, c) {
+  const w = h * .42;
+  return `<path d="M${f1(x)} ${f1(y - h)} L${f1(x - w * .55)} ${f1(y - h * .5)} H${f1(x - w * .3)} L${f1(x - w)} ${f1(y - h * .08)} H${f1(x + w)} L${f1(x + w * .3)} ${f1(y - h * .5)} H${f1(x + w * .55)}Z" fill="${c}"/>`
+    + `<rect x="${f1(x - h * .04)}" y="${f1(y - h * .1)}" width="${f1(h * .08)}" height="${f1(h * .12)}" fill="#5b4632"/>`;
+}
+function roundTree(x, y, h, c) {
+  return `<rect x="${f1(x - h * .05)}" y="${f1(y - h * .45)}" width="${f1(h * .1)}" height="${f1(h * .45)}" fill="#6b5039"/>`
+    + `<circle cx="${f1(x)}" cy="${f1(y - h * .62)}" r="${f1(h * .32)}" fill="${c}"/><circle cx="${f1(x - h * .18)}" cy="${f1(y - h * .5)}" r="${f1(h * .2)}" fill="${c}"/><circle cx="${f1(x + h * .18)}" cy="${f1(y - h * .52)}" r="${f1(h * .22)}" fill="${c}"/>`;
+}
+function landscapeSvg(h) {
+  const rnd = rng(5);
+  let far = '';
+  for (let x = 4; x < 400; x += 7 + rnd() * 9) far += pine(x, 122 + Math.sin(x / 40) * 6, 10 + rnd() * 8, '#a6c596');
+  const near = [pine(18, 236, 70, '#3f6e43'), pine(48, 232, 54, '#4c7d4b'), roundTree(86, 222, 46, '#5e8f52'), pine(112, 226, 36, '#4c7d4b'),
+    pine(300, 230, 40, '#4c7d4b'), roundTree(332, 228, 52, '#5e8f52'), pine(370, 238, 74, '#3f6e43'), pine(394, 232, 50, '#4c7d4b')].join('');
+  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" style="height:${h}">`
+    + `<path d="M0 118 C60 92 110 100 160 112 C220 82 300 86 400 108 V240 H0z" fill="#c6dbb8"/>${far}`
+    + `<path d="M0 156 C80 128 150 140 220 148 C290 134 350 128 400 142 V240H0z" fill="#aecc9a"/>`
+    + `<path d="M226 140 C220 158 246 170 232 186 C216 204 166 214 146 240 H256 C268 222 296 206 292 188 C288 170 250 160 242 140Z" fill="#a9d1da"/>`
+    + `<path d="M234 156 C238 166 244 172 240 182 M214 206 C200 214 190 222 184 232 M262 198 C266 210 262 222 256 232" stroke="#e1f2f4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>`
+    + `<path d="M0 192 C50 178 110 182 158 198 C150 212 140 226 134 240 H0z" fill="#93bb7f"/>`
+    + `<path d="M268 240 C276 218 318 198 400 192 V240z" fill="#93bb7f"/>${near}</svg>`;
+}
+
+// Sarajevo: kaldrma, river stones laid in rows.
+function kaldrmaTile() {
+  const rnd = rng(23), W = 180, H = 180, rowH = 15;
+  const cols = ['#b8ae9f', '#a69c8c', '#c9c0b1', '#968c7d', '#bdb3a2', '#8a8072', '#d2c9ba', '#a8a091', '#b5a48e'];
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#4a433a"/>`;
+  for (let y = 0; y < H; y += rowH) {
+    const stones = []; let x = 0;
+    while (x < W - 1) {
+      let w = 13 + rnd() * 17;
+      if (W - x - w < 12) w = W - x - 1.5;
+      stones.push([x, w]); x += w + 1.5;
+    }
+    const off = rnd() * W;
+    for (const [sx, w] of stones) {
+      const hgt = rowH - 2 - rnd() * 2.5, cy = y + rowH / 2 + (rnd() - .5) * 1.2, rot = (rnd() - .5) * 9, c = cols[(rnd() * cols.length) | 0];
+      let cx = sx + w / 2 + off; if (cx > W) cx -= W;
+      for (const dx of [0, -W, W]) {
+        const px = cx + dx; if (px + w / 2 < 0 || px - w / 2 > W) continue;
+        s += `<g transform="translate(${f1(px)} ${f1(cy)}) rotate(${f1(rot)})"><rect x="${f1(-w / 2)}" y="${f1(-hgt / 2)}" width="${f1(w)}" height="${f1(hgt)}" rx="${f1(hgt / 2)}" fill="${c}"/>`
+          + `<rect x="${f1(-w / 2 + 3)}" y="${f1(-hgt / 2 + 1.5)}" width="${f1(Math.max(2, w - 7))}" height="${f1(hgt / 3)}" rx="${f1(hgt / 6)}" fill="#fff" opacity=".16"/></g>`;
+      }
+    }
+  }
+  return s + '</svg>';
+}
+
+// ---------- icons ----------
+const I = {
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  erase: '<path d="m7 21-4-4a2 2 0 0 1 0-2.8L13.2 4a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L10 21z"/><path d="M7 21h14M9 11l5 5"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5z"/>',
+  bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>',
+  // Poet
+  book: '<path d="M2 5.5C5 4.5 9 4.6 12 7c3-2.4 7-2.5 10-1.5V19c-3-1-7-.9-10 1.5C9 18.1 5 18 2 19z"/><path d="M12 7v13.5"/><path d="M5 9.2c1.5-.3 3-.2 4.5.4M5 12.4c1.5-.3 3-.2 4.5.4M14.5 9.6c1.5-.6 3-.7 4.5-.4M14.5 12.8c1.5-.6 3-.7 4.5-.4"/>',
+  quill: '<path d="M20.5 3.5C12 4 6.5 10 6 18c6-.5 12-5.5 14.5-14.5z"/><path d="M16 8 3 21"/><path d="M10.5 13.5h4M13 10.5h4.5"/>',
+  hourglass: '<path d="M6 2.5h12M6 21.5h12"/><path d="M7.5 2.5v3c0 3 4.5 4.5 4.5 6.5S7.5 15.5 7.5 18.5v3M16.5 2.5v3c0 3-4.5 4.5-4.5 6.5s4.5 3.5 4.5 6.5v3"/><path d="M9.5 19.5h5"/>',
+  // Nature
+  tree: '<path d="M12 21.5v-5"/><path d="M12 2.5 6.5 9.5h3L5 16.5h14l-4.5-7h3z"/>',
+  leaf: '<path d="M4 20c0-9 6-15.5 16-16 .5 10-6 16-15 16z"/><path d="M4 20 13.5 10.5"/><path d="M9 15h4M11.5 12.5V9"/>',
+  drop: '<path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+  // Sarajevo
+  sahatKula: '<path d="M9 22V7.5h6V22"/><path d="M7.5 22h9"/><path d="M8.5 7.5 12 2.5l3.5 5z"/><circle cx="12" cy="11" r="2"/><path d="M12 10v1.2l.9.6"/><path d="M11 22v-3.5a1 1 0 0 1 2 0V22"/>',
+  sebilj: '<path d="M12 2v2"/><path d="M6.5 10c0-3.3 2.5-5.8 5.5-5.8s5.5 2.5 5.5 5.8"/><path d="M4.5 10h15"/><path d="M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/><path d="M4 18h16v3.5H4z"/>',
+  golub: '<circle cx="16.5" cy="6.3" r="2"/><path d="M18.5 6.2l2.2.8-2.2.7"/><path d="M15 8.2C11 9 6 11.5 3.5 17c3.2.3 6.3-.4 9-2 3-1.7 4.6-4 4.3-6.6"/><path d="M8 12.6c2 .8 4 .6 6-.8"/><path d="M3.5 17 2 20l3-1.5"/><path d="M11.5 16.2V19.5M14 14.8v4.7"/>',
+  dzezva: '<path d="M6.5 9h9"/><path d="M7.3 9 5.5 20.5h11L14.7 9"/><path d="M6.5 9 4 7.3"/><path d="M15.2 10.8l6-3"/><path d="M9.5 5.6c0-1 1-1.3 1-2.3M12.5 5.6c0-1 1-1.3 1-2.3"/>',
+  star: '<path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/>',
+};
+
+const SKINS = {
+  light:    { name: 'Light',    sub: 'Bright',             font: 'system',   icons: {} },
+  night:    { name: 'Night',    sub: 'Dark',               font: 'system',   icons: {} },
+  sepia:    { name: 'Sepia',    sub: 'Easy on the eyes',   font: 'system',   icons: {} },
+  deepblue: { name: 'Deep Blue', sub: 'Dark blue',         font: 'system',   icons: {} },
+  borges:   { name: 'Borges Library', sub: 'Old shelves',   font: 'garamond', icons: { undo: 'hourglass', notes: 'quill', hint: 'book' } },
+  nature:   { name: 'Nature',   sub: 'Forest and river',   font: 'fraunces', icons: { erase: 'drop', notes: 'leaf', hint: 'tree' } },
+  sarajevo: { name: 'Sarajevo', sub: 'Kaldrma',            font: 'josefin',  icons: { undo: 'sahatKula', erase: 'sebilj', notes: 'golub', hint: 'dzezva' } },
+  galaxy:   { name: 'Galaxy',   sub: 'Planets for numbers', font: 'grotesk', planets: true, icons: { hint: 'star' } },
+};
+const DEFAULT_ICONS = { undo: 'undo', erase: 'erase', notes: 'pencil', hint: 'bulb' };
+const FONTS = {
+  system:   { name: 'System',        css: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
+  garamond: { name: 'EB Garamond',   css: '"EB Garamond",Georgia,serif', fs: 1.08 },
+  fraunces: { name: 'Fraunces',      css: 'Fraunces,Georgia,serif' },
+  josefin:  { name: 'Josefin Sans',  css: '"Josefin Sans",system-ui,sans-serif', dy: '.08em' },
+  typewriter:{ name: 'Courier Prime', css: '"Courier Prime","Courier New",monospace' },
+  grotesk:  { name: 'Space Grotesk', css: '"Space Grotesk",system-ui,sans-serif' },
+  caveat:   { name: 'Caveat',        css: 'Caveat,cursive', fs: 1.25 },
+  roman:    { name: 'Roman numerals', css: '"EB Garamond",Georgia,serif', roman: true, glyphs: 'roman', fs: .7, nfs: .78, pfs: .62, sample: 'I II III IX' },
+  arabic:   { name: 'Arabic numerals', css: '"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif', glyphs: 'arabic', fs: 1.05, sample: '١ ٢ ٣ ٩' },
+};
+const GLYPHS = {
+  roman: ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'],
+  arabic: ['', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'],
+};
+// Galaxy: 1 = Sun, then Mercury … Neptune.
+const PLANET_NAMES = ['', 'Sun', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
+const PLANETS = ['',
+  '<circle cx="10" cy="10" r="5.2" fill="#ffc83d"/><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.6 1.6M14.4 14.4 16 16M4 16l1.6-1.6M14.4 5.6 16 4" stroke="#ffae1f" stroke-width="1.6" stroke-linecap="round"/>',
+  '<circle cx="10" cy="10" r="4.8" fill="#a29e99"/><circle cx="8.2" cy="8.6" r="1.1" fill="#7f7b77"/><circle cx="11.8" cy="11.6" r=".8" fill="#7f7b77"/>',
+  '<circle cx="10" cy="10" r="6.4" fill="#ebc47c"/><path d="M4.4 8.4c3 1 7.2 1 11.2 0M4 11.6c3.6 1 8.2 1 12 0" stroke="#cf9d4c" stroke-width="1" fill="none"/>',
+  '<circle cx="10" cy="10" r="6.8" fill="#3d7fd9"/><path d="M6 6.5c1.5-.5 3 .5 2.5 2s-2.5 1-2.5 3 1.5 2 1 3.5c-1.5-.5-3-2.5-3.2-4.5.2-1.6.9-3 2.2-4zM11.5 5c1.5 0 3.5 1 4.3 2.7-.8.5-1.8 0-2.6.6-.8.6-.2 1.8-1.2 2.2s-1.8-.6-1.6-1.8.9-1.3.6-2.2z" fill="#4fb05b"/>',
+  '<circle cx="10" cy="10" r="5.6" fill="#d75b2b"/><path d="M6.5 9c1-.6 2.2-.4 2.8.3M11 12.5c1 .3 2 0 2.6-.7" stroke="#a63c16" stroke-width="1" fill="none" stroke-linecap="round"/>',
+  '<circle cx="10" cy="10" r="8.6" fill="#dcb68b"/><path d="M2 7.3h16M1.6 10.3h16.8M2.4 13.3h15.2" stroke="#ad7a4d" stroke-width="1.3"/><ellipse cx="12.8" cy="12" rx="1.8" ry="1" fill="#c3472c"/>',
+  '<circle cx="10" cy="10" r="5.4" fill="#e8c97e"/><ellipse cx="10" cy="10" rx="9.4" ry="2.8" fill="none" stroke="#c49c4c" stroke-width="1.4" transform="rotate(-18 10 10)"/>',
+  '<circle cx="10" cy="10" r="6" fill="#86d3dc"/><ellipse cx="10" cy="10" rx="1.6" ry="8.6" fill="none" stroke="#c2eef3" stroke-width="1" transform="rotate(12 10 10)"/>',
+  '<circle cx="10" cy="10" r="6" fill="#3a56cf"/><path d="M5.3 8.5c2.5.8 6.5.8 9.4-.2" stroke="#7b90ea" stroke-width="1" fill="none"/><ellipse cx="8" cy="11.6" rx="1.4" ry=".8" fill="#22359a"/>',
+].map(x => x && `<svg class="pl" viewBox="0 0 20 20" aria-hidden="true">${x}</svg>`);
+function glyphMode() { return SKINS[curSkin()].planets ? 'planets' : (FONTS[fontKey()].glyphs || 'digits'); }
+function setGlyph(el, v) {
+  const mode = glyphMode(), key = mode + v;
+  if (el._g === key) return;
+  el._g = key;
+  if (!v) el.textContent = '';
+  else if (mode === 'planets') el.innerHTML = PLANETS[v];
+  else el.textContent = mode === 'digits' ? String(v) : GLYPHS[mode][v];
+}
+
+let artCache = {};
+function skinArt(key) {
+  if (artCache[key]) return artCache[key];
+  let a = { bg: '', deco: '', thumbBg: '', thumbDeco: '' };
+  if (key === 'borges') {
+    a.bg = '#2a170c';
+    a.deco = bookshelfScene();
+    a.thumbBg = a.bg; a.thumbDeco = a.deco;
+  } else if (key === 'nature') {
+    a.bg = 'linear-gradient(#e8f1df, #d6e6cb 55%, #cfe2c2)';
+    a.deco = landscapeSvg('min(34vh, 320px)');
+    a.thumbBg = a.bg; a.thumbDeco = landscapeSvg('100%');
+  } else if (key === 'galaxy') {
+    a.bg = '#05060f'; a.deco = galaxyScene(); a.thumbBg = a.bg; a.thumbDeco = a.deco;
+  } else if (key === 'sarajevo') {
+    const k = svgUrl(kaldrmaTile());
+    a.bg = `linear-gradient(rgba(42,35,28,.42), rgba(42,35,28,.58)), ${k} 0 0/180px 180px, #5d554b`;
+    a.thumbBg = `linear-gradient(rgba(42,35,28,.25), rgba(42,35,28,.35)), ${k} 0 0/120px 120px, #5d554b`;
+  }
+  return (artCache[key] = a);
+}
+
+// ---------- storage ----------
+const KEY = 'sudoku-pwa-v1';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+const saved = load();
+let S = saved.game || null;
+let stats = saved.stats || {};
+// skin 'auto' = Light or Night, following the phone's setting.
+let skin = saved.skin || (saved.theme === 'dark' ? 'night' : 'auto');
+if (skin === 'poet') skin = 'borges';
+let font = saved.font || 'auto';
+if (skin !== 'auto' && !SKINS[skin]) skin = 'auto';
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const curSkin = () => (skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
+if (font !== 'auto' && !FONTS[font]) font = 'auto';
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ game: S, stats, skin, font })); } catch (e) {} }
+
+let sel = -1, notesMode = false, paused = false, generating = false;
+
+// ---------- board ----------
+const boardEl = $('#board');
+const cells = [], baseCls = [];
+for (let i = 0; i < 81; i++) {
+  const el = document.createElement('div');
+  let cls = 'cell';
+  if (C[i] === 8) cls += ' c8'; else if (C[i] % 3 === 2) cls += ' br';
+  if (R[i] === 8) cls += ' r8'; else if (R[i] % 3 === 2) cls += ' bb';
+  baseCls.push(cls);
+  el.className = cls; el.dataset.i = i; el.setAttribute('role', 'gridcell');
+  const v = document.createElement('span'); v.className = 'v';
+  const notes = document.createElement('div'); notes.className = 'notes';
+  const ns = [];
+  for (let k = 0; k < 9; k++) { const s = document.createElement('span'); notes.append(s); ns.push(s); }
+  el.append(v, notes); boardEl.append(el);
+  cells.push({ el, v, ns });
+}
+boardEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.cell');
+  if (!c || !S || paused) return;
+  sel = +c.dataset.i; render();
+});
+const pad = $('#pad'), padBtns = [null];
+for (let v = 1; v <= 9; v++) {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="val">${v}</span><span class="n">${v}</span><small></small>`;
+  b.addEventListener('click', () => input(v));
+  pad.append(b); padBtns.push(b);
+}
+
+// ---------- arrows and outside clues ----------
+function drawExtras() {
+  const old = $('#arrowLayer'); if (old) old.remove();
+  if (S && S.arrows) {
+    const x = i => C[i] + .5, y = i => R[i] + .5;
+    let g = '';
+    for (const a of S.arrows) {
+      const pts = [a.c, ...a.path];
+      const dx0 = x(pts[1]) - x(a.c), dy0 = y(pts[1]) - y(a.c), L0 = Math.hypot(dx0, dy0);
+      let d = `M${(x(a.c) + dx0 / L0 * .36).toFixed(3)} ${(y(a.c) + dy0 / L0 * .36).toFixed(3)}`;
+      for (const p of a.path) d += `L${x(p)} ${y(p)}`;
+      const l = a.path[a.path.length - 1], pr = pts[pts.length - 2], dx = x(l) - x(pr), dy = y(l) - y(pr), L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      const hx = x(l) - ux * .22 - uy * .16, hy = y(l) - uy * .22 + ux * .16, kx = x(l) - ux * .22 + uy * .16, ky = y(l) - uy * .22 - ux * .16;
+      g += `<circle cx="${x(a.c)}" cy="${y(a.c)}" r=".36"/><path d="${d}"/><path d="M${hx.toFixed(3)} ${hy.toFixed(3)}L${x(l)} ${y(l)}L${kx.toFixed(3)} ${ky.toFixed(3)}"/>`;
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'arrowLayer'; svg.setAttribute('viewBox', '0 0 9 9'); svg.innerHTML = g; boardEl.append(svg);
+  }
+  const wrap = $('.board-wrap'), oldC = $('#clueLayer'); if (oldC) oldC.remove();
+  wrap.classList.remove('clued', 'clued-all');
+  if (S && S.lines) {
+    wrap.classList.add('clued'); if (S.lineType === 'xsum') wrap.classList.add('clued-all');
+    const layer = document.createElement('div'); layer.id = 'clueLayer';
+    for (const l of S.lines) {
+      const t = document.createElement('span'); t.className = 'clue'; t.textContent = l.sum;
+      const pos = (l.k < 9 ? l.k : l.k - 9) * 2 + 1;
+      const along = (a, b) => `calc(var(--${a}) + (100% - var(--${a}) - var(--${b})) * ${pos} / 18)`;
+      if (l.side === 'L') { t.style.left = 'calc(var(--pl) / 2)'; t.style.top = along('pt', 'pb'); }
+      if (l.side === 'R') { t.style.left = 'calc(100% - var(--pr) / 2)'; t.style.top = along('pt', 'pb'); }
+      if (l.side === 'T') { t.style.top = 'calc(var(--pt) / 2)'; t.style.left = along('pl', 'pr'); }
+      if (l.side === 'B') { t.style.top = 'calc(100% - var(--pb) / 2)'; t.style.left = along('pl', 'pr'); }
+      layer.append(t);
+    }
+    wrap.append(layer);
+  }
+}
+
+// ---------- killer cages ----------
+function setupCages() {
+  drawExtras();
+  const killer = !!(S && S.cage);
+  boardEl.classList.toggle('killer', killer);
+  document.documentElement.classList.toggle('killer-mode', killer);
+  for (let i = 0; i < 81; i++) {
+    const el = cells[i].el;
+    el.querySelectorAll('.cage,.sum').forEach(n => n.remove());
+    if (!killer) continue;
+    const c = S.cage[i], r = R[i], col = C[i];
+    const edge = (cond) => cond;                                          // true where this side borders another cage
+    const top = r === 0 || S.cage[i - 9] !== c, bot = r === 8 || S.cage[i + 9] !== c;
+    const left = col === 0 || S.cage[i - 1] !== c, right = col === 8 || S.cage[i + 1] !== c;
+    const d = document.createElement('div'); d.className = 'cage';
+    d.style.cssText = `top:${top ? 3 : -1}px;bottom:${bot ? 3 : -1}px;left:${left ? 3 : -1}px;right:${right ? 3 : -1}px;`
+      + `border-top-width:${edge(top) ? 1 : 0}px;border-bottom-width:${bot ? 1 : 0}px;border-left-width:${left ? 1 : 0}px;border-right-width:${right ? 1 : 0}px`;
+    el.append(d);
+    let first = 81; for (let j = 0; j < 81; j++) if (S.cage[j] === c) { first = j; break; }
+    if (first === i) { const t = document.createElement('span'); t.className = 'sum'; t.textContent = S.sums[c]; el.append(t); }
+  }
+}
+
+function drawQuads() {
+  let layer = $('#quadLayer');
+  if (!S || !S.quads) { if (layer) layer.remove(); return; }
+  if (!layer) { layer = document.createElement('div'); layer.id = 'quadLayer'; boardEl.append(layer); }
+  const mode = glyphMode(), key = mode + S.quads.map(q => q.p).join(',');
+  if (layer._k === key) return;
+  layer._k = key; layer.innerHTML = '';
+  for (const q of S.quads) {
+    const c = document.createElement('div'); c.className = 'quad' + (q.d.length > 2 ? ' q4' : '');
+    c.style.left = ((C[q.p] + 1) / 9 * 100) + '%'; c.style.top = ((R[q.p] + 1) / 9 * 100) + '%';
+    for (const v of q.d) { const t = document.createElement('span'); t._g = ''; setGlyph(t, v); c.append(t); }
+    layer.append(c);
+  }
+}
+
+// ---------- render ----------
+function fmt(sec) {
+  sec = Math.floor(sec || 0);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+function render() {
+  if (!S) return;
+  const selV = sel >= 0 ? S.values[sel] : 0;
+  const counts = new Array(10).fill(0);
+  for (let i = 0; i < 81; i++) { const v = S.values[i]; if (v && v === S.solution[i]) counts[v]++; }
+  for (let i = 0; i < 81; i++) {
+    const { el, v, ns } = cells[i];
+    const val = S.values[i], given = S.puzzle[i] !== 0;
+    setGlyph(v, val);
+    const nm = val ? 0 : S.notes[i];
+    for (let k = 0; k < 9; k++) {
+      const on = nm & (1 << (k + 1));
+      setGlyph(ns[k], on ? k + 1 : 0);
+      ns[k].className = on && selV === k + 1 ? 'hl' : '';
+    }
+    let cls = baseCls[i];
+    if (given) cls += ' given';
+    if (sel >= 0 && i !== sel && (R[i] === R[sel] || C[i] === C[sel] || B[i] === B[sel])) cls += ' peer';
+    if (selV && val === selV && i !== sel) cls += ' same';
+    if (val && !given && val !== S.solution[i]) cls += ' wrong';
+    if (i === sel) cls += ' sel';
+    const keep = el.className.match(/\b(shake|pop)\b/g);
+    el.className = cls + (keep ? ' ' + keep.join(' ') : '');
+  }
+  for (let v = 1; v <= 9; v++) {
+    setGlyph(padBtns[v].querySelector('.n'), v);
+    padBtns[v].setAttribute('aria-label', SKINS[curSkin()].planets ? PLANET_NAMES[v] : String(v));
+    padBtns[v].querySelector('small').textContent = 9 - counts[v];
+    padBtns[v].classList.toggle('done', counts[v] >= 9);
+  }
+  drawQuads();
+  pad.classList.toggle('notes-mode', notesMode);
+  $('#notesBtn').classList.toggle('on', notesMode);
+  $('#notesBadge').textContent = notesMode ? 'ON' : 'OFF';
+  $('#diffLabel').innerHTML = `<b>${DIFFS[S.diff].name}</b>`;
+  $('#mistakes').textContent = S.mistakes;
+  $('#pauseCover').hidden = !paused;
+  $('#pauseIc').innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M9 6v12M15 6v12"/>';
+  updateTimer();
+}
+function updateTimer() { $('#timer').textContent = fmt(S ? S.elapsed : 0); }
+function flash(i, cls) {
+  const el = cells[i].el;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 400);
+}
+function toast(msg, ms = 1800) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.append(t); setTimeout(() => t.remove(), ms);
+}
+
+// ---------- appearance ----------
+function fontKey() { return font === 'auto' ? SKINS[curSkin()].font : font; }
+function applyAppearance() {
+  const root = document.documentElement;
+  root.dataset.skin = skin;
+  const f = FONTS[fontKey()];
+  root.style.setProperty('--font', f.css);
+  root.style.setProperty('--fs', f.fs || 1);
+  root.style.setProperty('--nfs', f.nfs || f.fs || 1);
+  root.style.setProperty('--pfs', f.pfs || f.fs || 1);
+  root.style.setProperty('--dy', f.dy || '0');
+  const planets = !!SKINS[curSkin()].planets;
+  root.classList.toggle('roman', !!f.roman && !planets);
+  root.classList.toggle('planets', planets);
+  if (planets) { root.style.setProperty('--fs', 1); root.style.setProperty('--nfs', 1); root.style.setProperty('--pfs', .95); }
+  render();
+  const cs = curSkin(), a = skinArt(cs), deco = $('#deco');
+  deco.style.background = a.bg || 'none';
+  deco.innerHTML = a.deco;
+  const icons = Object.assign({}, DEFAULT_ICONS, SKINS[cs].icons);
+  for (const k of ['undo', 'erase', 'notes', 'hint']) $('#ic-' + k).innerHTML = I[icons[k]];
+  $('#themeColor').content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f5f9';
+}
+function openSettings() {
+  const cs = curSkin();
+  $('#autoRow').classList.toggle('on', skin === 'auto');
+  const sl = $('#skinList'); sl.innerHTML = '';
+  for (const [k, sk] of Object.entries(SKINS)) {
+    const a = skinArt(k);
+    const b = document.createElement('button');
+    b.className = 'skin' + (k === cs ? ' on' : '');
+    b.dataset.skin = k;
+    const tag = skin === 'auto' && (k === 'light' || k === 'night') ? `<span class="tag">${k === cs ? 'AUTO' : ''}</span>` : '';
+    b.innerHTML = `<div class="pv" style="background:var(--bg)"></div><div class="nm"><span>${sk.name}${tag}</span><small>${sk.sub}</small></div>`;
+    const pv = b.querySelector('.pv');
+    if (a.thumbBg) pv.style.background = a.thumbBg;
+    pv.innerHTML = (a.thumbDeco || '') + `<div class="mini" style="background:var(--surface);color:var(--user);border:2px solid var(--line-strong);font-family:${FONTS[sk.font].css.replace(/"/g, "'")}">5</div>`;
+    b.addEventListener('click', () => { skin = k; applyAppearance(); persist(); openSettings(); });
+    sl.append(b);
+  }
+  const fl = $('#fontList'); fl.innerHTML = '';
+  const opts = [['auto', { name: 'Theme default', css: FONTS[SKINS[cs].font].css }], ...Object.entries(FONTS)];
+  for (const [k, f] of opts) {
+    const b = document.createElement('button');
+    b.className = 'font' + (k === font ? ' on' : '');
+    b.innerHTML = `<b style="font-family:${f.css.replace(/"/g, "'")}">${f.sample || '1 2 3 Aa'}</b><small>${k === 'auto' ? 'Theme default · ' + FONTS[SKINS[cs].font].name : f.name}</small>`;
+    b.addEventListener('click', () => { font = k; applyAppearance(); persist(); openSettings(); });
+    fl.append(b);
+  }
+  $('#setSheet').hidden = false;
+}
+
+// ---------- actions ----------
+const canPlay = () => S && !S.done && !paused && !generating;
+function snapshot() {
+  S.history.push([S.values.slice(), S.notes.slice()]);
+  if (S.history.length > 200) S.history.shift();
+}
+function clearPeerNotes(i, v) { for (const p of PEERS[i]) S.notes[p] &= ~(1 << v); }
+const isLocked = i => S.puzzle[i] !== 0 || (S.values[i] && S.values[i] === S.solution[i]);
+
+function input(v) {
+  if (!canPlay()) return;
+  if (sel < 0) { toast('Select a cell first'); return; }
+  if (isLocked(sel)) return;
+  if (notesMode) {
+    if (S.values[sel]) return;
+    snapshot(); S.notes[sel] ^= 1 << v;
+  } else {
+    if (S.values[sel] === v) return;
+    snapshot(); S.values[sel] = v; S.notes[sel] = 0;
+    if (v !== S.solution[sel]) { S.mistakes++; flash(sel, 'shake'); if (navigator.vibrate) navigator.vibrate(40); }
+    else { clearPeerNotes(sel, v); flash(sel, 'pop'); }
+  }
+  persist(); render(); checkWin();
+}
+function erase() {
+  if (!canPlay() || sel < 0 || isLocked(sel)) return;
+  if (!S.values[sel] && !S.notes[sel]) return;
+  snapshot(); S.values[sel] = 0; S.notes[sel] = 0;
+  persist(); render();
+}
+function undo() {
+  if (!canPlay()) return;
+  const h = S.history.pop();
+  if (!h) { toast('Nothing to undo'); return; }
+  S.values = h[0]; S.notes = h[1];
+  persist(); render();
+}
+function hint() {
+  if (!canPlay()) return;
+  let i = sel;
+  if (i < 0 || isLocked(i)) {
+    const open = [];
+    for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
+    if (!open.length) return;
+    i = open[(Math.random() * open.length) | 0];
+  }
+  sel = i; snapshot();
+  S.values[i] = S.solution[i]; S.notes[i] = 0;
+  clearPeerNotes(i, S.solution[i]); S.hints++;
+  flash(i, 'pop'); persist(); render(); checkWin();
+}
+function checkWin() {
+  for (let i = 0; i < 81; i++) if (S.values[i] !== S.solution[i]) return;
+  S.done = true; sel = -1;
+  const st = stats[S.diff] || (stats[S.diff] = { played: 1, won: 0, best: null });
+  st.won++;
+  const t = Math.floor(S.elapsed);
+  const isBest = st.best == null || t < st.best;
+  if (isBest) st.best = t;
+  if (!UNLOCK_ALL) {
+    const opened = ORDER.filter(k => { const [need, n] = unlockRule(k); return ORDER.indexOf(k) > 1 && need === S.diff && st.won === n; });
+    if (opened.length) setTimeout(() => toast(`Unlocked: ${opened.map(k => DIFFS[k].name).join(', ')}!`, 3500), 900);
+  }
+  persist(); render();
+  $('#wTime').textContent = fmt(t);
+  $('#wMist').textContent = S.mistakes;
+  $('#wBest').textContent = fmt(st.best);
+  $('#winSub').textContent = DIFFS[S.diff].name + (isBest ? ' · New best time!' : '') + (S.hints ? ` · ${S.hints} hint${S.hints > 1 ? 's' : ''}` : '');
+  setTimeout(() => { $('#winSheet').hidden = false; }, 450);
+}
+
+async function newGame(diff) {
+  if (generating) return;
+  generating = true;
+  $('#newSheet').hidden = true; $('#winSheet').hidden = true;
+  $('#loadingText').textContent = diff === 'master' ? 'Searching for a really tough one…' : diff === 'killer' ? 'Building the cages…' : diff === 'quad' ? 'Placing the circles…' : DIFFS[diff].after ? 'Building the puzzle…' : 'Generating puzzle…';
+  $('#loading').hidden = false;
+  await new Promise(r => setTimeout(r, 30));
+  const gen = await generate(diff), { puzzle, solution } = gen;
+  S = { diff, puzzle, solution, cage: gen.cage || null, sums: gen.sums || null, quads: gen.quads || null, arrows: gen.arrows || null, lines: gen.lines || null, lineType: gen.lineType || null, values: puzzle.slice(), notes: new Array(81).fill(0),
+        mistakes: 0, hints: 0, elapsed: 0, done: false, history: [] };
+  const st = stats[diff] || (stats[diff] = { played: 0, won: 0, best: null });
+  st.played++;
+  sel = -1; paused = false; notesMode = false; generating = false;
+  persist();
+  $('#loading').hidden = true;
+  setupCages();
+  render();
+  if (S.cage) toast('Killer: the numbers in each dashed cage add up to its small sum, with no repeats in a cage.', 5000);
+  if (S.quads) toast('Quadruples: every number in a circle must appear in the 4 cells that touch it.', 5000);
+  const tips = { arrow: 'Arrow: the digits along each arrow add up to the digit in its circle.',
+    sandwich: 'Sandwich: each outside number is the sum of the digits between the 1 and the 9 in that row or column.',
+    xsum: 'X-Sums: if the first digit from that side is X, the first X digits add up to the outside number.' };
+  if (tips[diff]) toast(tips[diff], 6000);
+}
+// Easy and Medium are open from the start; each later level opens after 3 wins on the level before it. In an embedded preview (e.g. the claude.ai page) everything is open for testing.
+const WINS_TO_UNLOCK = 3;
+let UNLOCK_ALL = false;
+try { UNLOCK_ALL = window.self !== window.top; } catch (e) { UNLOCK_ALL = true; }
+const ORDER = Object.keys(DIFFS);
+function unlockRule(k) {                              // [level that must be won, how many wins]
+  const d = DIFFS[k];
+  return d.after ? [d.after, d.wins] : [ORDER[ORDER.indexOf(k) - 1], WINS_TO_UNLOCK];
+}
+function isUnlocked(k) {
+  if (UNLOCK_ALL || ORDER.indexOf(k) <= 1) return true;   // Easy and Medium start open
+  const [need, n] = unlockRule(k);
+  return ((stats[need] || {}).won || 0) >= n;
+}
+function openNew() {
+  $('#winSheet').hidden = true;
+  const list = $('#diffList'); list.innerHTML = '';
+  if (UNLOCK_ALL) { const n = document.createElement('div'); n.className = 'test-note'; n.textContent = 'Test mode: all levels are unlocked here.'; list.append(n); }
+  for (const [k, d] of Object.entries(DIFFS)) {
+    const st = stats[k], open = isUnlocked(k);
+    const b = document.createElement('button');
+    b.className = 'diff' + (open ? '' : ' locked');
+    if (open) {
+      b.innerHTML = `<div><b>${d.name}</b><em>${d.note}</em></div><span>${st && st.best != null ? 'Best ' + fmt(st.best) + '<br>' : ''}${st ? st.won : 0} won</span>`;
+      b.addEventListener('click', () => newGame(k));
+    } else {
+      const [prev, n] = unlockRule(k), have = Math.min((stats[prev] || {}).won || 0, n);
+      b.innerHTML = `<div><b>${d.name}</b><em>Win ${n} ${DIFFS[prev].name} games to unlock</em></div><span><svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${have}/${n}</span>`;
+      b.disabled = true;
+    }
+    list.append(b);
+  }
+  $('#cancelNew').hidden = !S;
+  $('#newSheet').hidden = false;
+}
+
+// ---------- timer ----------
+let last = performance.now(), tickN = 0;
+setInterval(() => {
+  const now = performance.now();
+  if (S && !S.done && !paused && !generating && !document.hidden && $('#newSheet').hidden) {
+    S.elapsed += (now - last) / 1000;
+    updateTimer();
+    if (++tickN % 5 === 0) persist();
+  }
+  last = now;
+}, 1000);
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) persist(); });
+window.addEventListener('pagehide', persist);
+darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) openSettings(); });
+$('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); openSettings(); });
+
+// ---------- controls ----------
+$('#newBtn').addEventListener('click', openNew);
+$('#cancelNew').addEventListener('click', () => { $('#newSheet').hidden = true; });
+$('#newSheet').addEventListener('click', e => { if (e.target.id === 'newSheet' && S) $('#newSheet').hidden = true; });
+$('#setBtn').addEventListener('click', openSettings);
+$('#setDone').addEventListener('click', () => { $('#setSheet').hidden = true; });
+$('#setSheet').addEventListener('click', e => { if (e.target.id === 'setSheet') $('#setSheet').hidden = true; });
+$('#winNew').addEventListener('click', openNew);
+$('#winClose').addEventListener('click', () => { $('#winSheet').hidden = true; });
+$('#undoBtn').addEventListener('click', undo);
+$('#eraseBtn').addEventListener('click', erase);
+$('#hintBtn').addEventListener('click', hint);
+$('#notesBtn').addEventListener('click', () => { notesMode = !notesMode; render(); });
+$('#pauseBtn').addEventListener('click', () => { if (!S || S.done) return; paused = !paused; render(); });
+$('#resumeBtn').addEventListener('click', () => { paused = false; render(); });
+
+document.addEventListener('keydown', e => {
+  if (!S) return;
+  const k = e.key;
+  if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (k >= '1' && k <= '9') input(+k);
+  else if (k === 'Backspace' || k === 'Delete' || k === '0') erase();
+  else if (k === 'n' || k === 'N') { notesMode = !notesMode; render(); }
+  else if (k === 'h' || k === 'H') hint();
+  else if (k === ' ') { e.preventDefault(); if (!S.done) { paused = !paused; render(); } }
+  else if (k.startsWith('Arrow') && !paused) {
+    e.preventDefault();
+    if (sel < 0) sel = 40;
+    else {
+      let r = R[sel], c = C[sel];
+      if (k === 'ArrowUp') r = (r + 8) % 9; if (k === 'ArrowDown') r = (r + 1) % 9;
+      if (k === 'ArrowLeft') c = (c + 8) % 9; if (k === 'ArrowRight') c = (c + 1) % 9;
+      sel = r * 9 + c;
+    }
+    render();
+  }
+});
+
+// ---------- start ----------
+applyAppearance();
+if (S && S.puzzle && S.solution && DIFFS[S.diff]) { setupCages(); render(); if (S.done) openNew(); }
+else { S = null; openNew(); }
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+})();
+</script>
+</body>
+</html>
