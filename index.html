@@ -89,7 +89,7 @@
 [data-skin="galaxy"] .chip,[data-skin="galaxy"] .icon-btn,[data-skin="galaxy"] .tool .ic,[data-skin="galaxy"] #pad button{background:rgba(20,24,56,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 svg.pl{width:1em;height:1em;display:block}
 .planets .cell .v{transform:none}
-.planets .cell:not(.given) .v svg.pl{width:.82em;height:.82em}
+.planets .cell .v svg.pl{width:.95em;height:.95em}
 .planets #pad .n svg.pl{width:1.05em;height:1.05em}
 .planets .notes span svg.pl{width:1.05em;height:1.05em}
 .cage{position:absolute;pointer-events:none;border:0 dashed var(--muted);opacity:.85}
@@ -115,6 +115,137 @@ svg.pl{width:1em;height:1em;display:block}
 .diff.locked{opacity:.5;cursor:default}
 .diff.locked span{display:flex;align-items:center;gap:6px}
 .diff .lock{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+/* settings panel */
+.panel-ov{justify-content:flex-end;align-items:stretch}
+.panel{width:100%;max-width:440px;height:100%;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;
+  box-shadow:-10px 0 40px rgba(0,0,0,.35);animation:slidein .22s ease-out}
+@keyframes slidein{from{transform:translateX(40px);opacity:.4}}
+.ph{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 12px 10px;border-bottom:1px solid var(--line)}
+.ph h2{flex:1;margin:0;font-size:20px}
+.pbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.pbtn:hover{background:var(--peer)}
+.pbtn svg,.chev,.mic svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pbody{flex:1;overflow-y:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.pbody h3{margin:18px 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.pbody section>h3:first-child{margin-top:0}
+.prof{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--peer);margin-bottom:16px;flex-wrap:wrap}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:20px;flex:none}
+.prof .pi{flex:1;min-width:0}
+.prof .pi b{display:block;font-size:16px}
+.prof .pi small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof .pa{display:flex;gap:8px;width:100%}
+.btn{flex:1;padding:11px 14px;border-radius:12px;font-weight:650;font-size:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.menu{display:grid;gap:6px}
+.mi{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;text-align:left;width:100%}
+.mi:hover{background:var(--peer)}
+.mic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--peer);flex:none}
+.mt{flex:1}.mt b{display:block;font-size:15px}.mt small{color:var(--muted);font-size:12.5px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:10px 2px}
+.note.center{text-align:center;margin-top:22px}
+.field{display:block;margin:0 0 12px}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tabs{display:flex;background:var(--peer);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.err{color:var(--wrong);font-size:13.5px;min-height:18px;margin:4px 2px 10px}
+.ok{color:var(--accent)}
+.link{color:var(--accent);font-weight:600;font-size:14px;padding:8px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--peer);border-radius:14px;padding:14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile small{color:var(--muted);font-size:12.5px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 4px 0;background:var(--peer);border-radius:14px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bars i{display:block;width:100%;max-width:18px;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px}
+.bars i.z{background:var(--line)}
+.bars small{font-size:9.5px;color:var(--muted);padding-bottom:6px}
+.lv{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.lv.hd{font-size:12px;color:var(--muted);font-weight:600;padding-top:0}
+.lv span:not(:first-child){text-align:right}
+.lv.lock{color:var(--muted)}
+.rec{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.rec small{color:var(--muted)}
+.hs{margin-bottom:22px}
+.hs h4{margin:0 0 6px;font-size:16px}
+.hs p{margin:0 0 8px;line-height:1.55;font-size:14.5px}
+.ex{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+.exn{font-size:12.5px;color:var(--muted)}
+.exr{display:flex;align-items:center;gap:6px}
+.exr em{font-style:normal;font-weight:700;font-size:13px;min-width:18px;text-align:center}
+.exc{display:inline-flex;border:1.5px solid var(--line-strong);background:var(--surface)}
+.exc i{width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-weight:600;border-right:1px solid var(--line)}
+.exc i:last-child{border-right:0}
+.exc i.m{background:var(--same)}
+.cage3{position:relative}
+.cage3::before{content:'';position:absolute;inset:3px;border:1px dashed var(--muted)}
+.cage3 .cs{position:absolute;top:1px;left:3px;font:700 9px/1 system-ui;background:var(--surface);padding:0 1px;z-index:1}
+.cage3 i{width:32px;height:32px;padding-top:7px}
+.exq{position:relative;display:grid;grid-template-columns:repeat(2,34px);grid-template-rows:repeat(2,34px);border:1.5px solid var(--line-strong);background:var(--surface)}
+.exq i{display:grid;place-items:center;font-style:normal;font-weight:600;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.exq .qc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--line-strong);display:grid;place-items:center;font:600 9px/1 system-ui}
+.exa{width:140px;height:35px;display:block}
+.contact{background:var(--peer);border-radius:14px;padding:14px}
+.mail{display:inline-block;font-weight:700;color:var(--accent);font-size:16px;word-break:break-all}
+.about-hero{text-align:center;padding:18px 0 22px}
+.about-hero b{display:block;font-size:30px;letter-spacing:.02em}
+.about-hero span{color:var(--muted)}
+.primary.alt{background:var(--peer);color:var(--ink);margin-top:8px}
+.sheet .primary + .primary{margin-top:8px}
+[data-skin="galaxy"] .panel{background:#10132c}
+[data-skin="galaxy"] .field input{background:#0b0d22}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:11px;line-height:18px;text-align:center;vertical-align:2px;margin-left:4px}
+.cnt:empty{display:none}
+.sv-top{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;color:var(--muted);font-size:14px}
+.del-all,.bin{display:inline-flex;align-items:center;gap:6px;border-radius:10px;color:var(--wrong);font-weight:600;font-size:13.5px}
+.del-all{padding:8px 12px;border:1px solid var(--line)}
+.del-all svg,.bin svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.del-all.armed,.bin.armed{background:var(--wrong);color:#fff;border-color:var(--wrong)}
+.sv{display:flex;align-items:stretch;gap:6px;padding:10px;border-radius:16px;background:var(--peer);margin-bottom:10px}
+.sv-open{flex:1;display:flex;gap:12px;align-items:center;text-align:left;min-width:0}
+.sv-i{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sv-i b{font-size:15.5px}
+.sv-i small{color:var(--muted);font-size:12.5px}
+.sv-go{color:var(--accent);font-weight:650;font-size:13px;margin-top:4px}
+.bin{padding:0 10px;align-self:center;height:40px;justify-content:center}
+.bin.armed span{font-size:12px}
+.mb{flex:none;width:84px;height:84px;display:grid;grid-template-columns:repeat(9,1fr);background:var(--surface);border:1.5px solid var(--line-strong);border-radius:4px;overflow:hidden}
+.mb i{font:600 7px/1 system-ui,sans-serif;display:grid;place-items:center;color:var(--user);border-right:.5px solid var(--line);border-bottom:.5px solid var(--line);font-style:normal}
+.mb i.g{color:var(--given)}
+.mb i.br{border-right:1px solid var(--line-strong)}.mb i.bb{border-bottom:1px solid var(--line-strong)}
+.empty{text-align:center;padding:40px 10px}
+.empty svg{width:44px;height:44px;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linejoin:round}
+#setBtn{position:relative}
+#setBtn.dot::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--wrong);border:2px solid var(--surface)}
+.av.sm{width:38px;height:38px;font-size:16px}
+.fr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--peer);margin-bottom:8px}
+.fi{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column}
+.fi b{font-size:14.5px;line-height:1.3}
+.fi small{color:var(--muted);font-size:12.5px}
+.btn.sm{flex:none;padding:8px 12px;font-size:13px}
+.fr .bin{padding:0 6px}
+.addf{display:flex;gap:8px}
+.addf input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+.addf input:focus{border-color:var(--accent)}
+.addf .btn{flex:none}
+.nudge{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--same);font-size:14px;font-weight:600;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip2{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.chip2.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.vs-head{display:flex;align-items:center;justify-content:space-around;margin:4px 0 16px}
+.vs-head>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.prof .pi small.wrap{white-space:normal}
+.vs-head span{color:var(--muted);font-weight:700}
+.lv.vs{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}
+.lv .lead{color:var(--accent);font-weight:800}
+.bars .pair{display:flex;align-items:flex-end;gap:2px;width:100%;height:100%;justify-content:center}
+.bars .pair i{max-width:9px}
+.bars i.o{background:var(--muted)}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px;vertical-align:-1px}
+.legend i.o{background:var(--muted)}
 .test-note{font-size:12px;color:var(--accent);margin:-8px 0 12px;font-weight:600}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -124,7 +255,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-size:auto}
 #deco svg{position:absolute;left:0;bottom:0;width:100%}
 [data-skin="borges"] #deco svg{filter:blur(.6px) saturate(.9)}
-.app{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100vh;min-height:100dvh;
   padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .title{font-weight:700;font-size:22px;letter-spacing:.01em;text-shadow:var(--tshadow)}
@@ -230,6 +361,9 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;animation:fade .2s}
 @media (min-height:820px){.app{gap:18px;padding-top:calc(env(safe-area-inset-top) + 24px)}}
+.app>.status{margin-top:auto}
+#pad{margin-bottom:auto}
+@media (min-height:700px){.app>header{margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -239,14 +373,14 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
   <header>
     <button class="chip" id="newBtn">New game</button>
     <div class="title">Sudoku</div>
-    <button class="icon-btn" id="setBtn" aria-label="Appearance">
-      <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.3"/><circle cx="17.5" cy="10.5" r="1.3"/><circle cx="8.5" cy="7.5" r="1.3"/><circle cx="6.5" cy="12.5" r="1.3"/><path d="M12 2a10 10 0 0 0 0 20c1.7 0 2-1.3 1.3-2.4-.8-1.2 0-2.6 1.5-2.6H17a5 5 0 0 0 5-5C22 6.5 17.5 2 12 2z"/></svg>
+    <button class="icon-btn" id="setBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </header>
 
   <div class="status">
     <span id="diffLabel">—</span>
-    <span>Mistakes <b id="mistakes">0</b></span>
+    <span id="mistWrap">Mistakes <b id="mistakes">0</b></span>
     <span class="time"><b id="timer">00:00</b>
       <button class="icon-btn" id="pauseBtn" aria-label="Pause" style="width:30px;height:30px">
         <svg viewBox="0 0 24 24" id="pauseIc"><path d="M9 6v12M15 6v12"/></svg>
@@ -276,18 +410,78 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     <p>Pick a difficulty. Every puzzle has exactly one solution.</p>
     <div class="diffs" id="diffList"></div>
     <button class="ghost" id="cancelNew">Cancel</button>
+    <button class="ghost" id="newSaved" hidden>Saved games</button>
+    <button class="ghost" id="newSettings">Settings &amp; account</button>
   </div>
 </div>
 
-<div class="overlay" id="setSheet" hidden>
+<div class="overlay panel-ov" id="setSheet" hidden>
+  <aside class="panel" role="dialog" aria-label="Settings">
+    <div class="ph">
+      <button class="pbtn" id="pBack" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <h2 id="pTitle">Settings</h2>
+      <button class="pbtn" id="setDone" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pbody" id="pBody">
+      <section data-page="home"><div id="profCard" class="prof"></div><div class="menu"><button class="mi" data-go="appearance"><span class="mic"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c1.7 0 2-1.3 1.3-2.4-.8-1.2 0-2.6 1.5-2.6H17a5 5 0 0 0 5-5C22 6.5 17.5 2 12 2z"/></svg></span><span class="mt"><b>Appearance</b><small>Themes and fonts</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="gameplay"><span class="mic"><svg viewBox="0 0 24 24"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".9"/><circle cx="17.5" cy="13.5" r=".9"/><path d="M7 6h10a5 5 0 0 1 4.9 6l-.8 4.2a2.6 2.6 0 0 1-4.6 1.1L15 15.5H9l-1.5 1.8a2.6 2.6 0 0 1-4.6-1.1L2.1 12A5 5 0 0 1 7 6z"/></svg></span><span class="mt"><b>Gameplay</b><small>Mistakes and assists</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="friends"><span class="mic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.3A6.5 6.5 0 0 1 21.5 20"/></svg></span><span class="mt"><b>Friends <span class="cnt" id="friendsCnt"></span></b><small>Add friends, compare and challenge</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="notifications"><span class="mic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></span><span class="mt"><b>Notifications</b><small>Choose whether to get alerts</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="saved"><span class="mic"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span><span class="mt"><b>Saved games <span class="cnt" id="savedCnt"></span></b><small>Unfinished puzzles you kept for later</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="progress"><span class="mic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="mt"><b>Progress</b><small>Best times and your history</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="help"><span class="mic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg></span><span class="mt"><b>Help</b><small>How to play every kind of sudoku</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="mi" data-go="about"><span class="mic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="mt"><b>About</b><small>Who made it and the story of sudoku</small></span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div></section>
+      <section data-page="account" hidden><div id="acctBody"></div></section>
+      <section data-page="appearance" hidden><h3>Theme</h3>
+      <button class="auto-row" id="autoRow"><span><b>Match phone</b><small>Switches between Light and Night with your phone's setting</small></span><span class="sw"></span></button>
+      <div class="skins" id="skinList"></div>
+      <h3>Font</h3>
+      <div class="fonts" id="fontList"></div></section>
+      <section data-page="gameplay" hidden><button class="auto-row" id="instantRow"><span><b>Show mistakes instantly</b><small>Wrong numbers turn red straight away and the mistake counter goes up.</small></span><span class="sw"></span></button>
+      <p class="note">When this is off, nothing is marked while you play and there is no mistake counter. Once the board is full, any wrong numbers are highlighted so you can fix them.</p></section>
+      <section data-page="friends" hidden><div id="friendsBody"></div></section>
+      <section data-page="friend" hidden><div id="friendBody"></div></section>
+      <section data-page="challenge" hidden><div id="chalBody"></div></section>
+      <section data-page="notifications" hidden><div id="notifBody"></div></section>
+      <section data-page="saved" hidden><div id="savedBody"></div></section>
+      <section data-page="progress" hidden><div id="progBody"></div></section>
+      <section data-page="help" hidden><div class="hs"><h4>The basics</h4>
+        <p>Fill every row, every column and every 3×3 box with the numbers 1 to 9, each exactly once. Tap a cell, then tap a number.</p>
+        <p><b>Notes</b> lets you write small candidate numbers in a cell. <b>Undo</b> takes back your last move, <b>Erase</b> clears a cell, and <b>Hint</b> fills in one correct number. The pause button stops the clock.</p>
+        <p>Easy and Medium are open from the start. Win 3 games on a level to unlock the next one. Quadruples, Arrow, Sandwich and X-Sums unlock after 5 Killer wins.</p></div>
+      <div class="hs"><h4>Killer</h4>
+        <p>Dashed cages show a small sum in their corner. The numbers inside a cage must add up to that sum, and a number can't repeat inside a cage.</p>
+        <div class="ex"><div class="exc cage3"><b class="cs">12</b><i>3</i><i>4</i><i>5</i></div><span class="exn">3 + 4 + 5 = 12</span></div></div>
+      <div class="hs"><h4>Quadruples</h4>
+        <p>A circle sits where four cells meet. Every number in the circle must appear somewhere in those four cells, but the circle doesn't say which cell.</p>
+        <div class="ex"><div class="exq"><i>1</i><i>6</i><i>8</i><i>7</i><b class="qc">1 7</b></div><span class="exn">1 and 7 are somewhere in the four cells</span></div></div>
+      <div class="hs"><h4>Arrow</h4>
+        <p>The numbers along an arrow add up to the number in its circle. Numbers on an arrow may repeat if they aren't in the same row, column or box.</p>
+        <div class="ex"><svg class="exa" viewBox="0 0 4 1"><rect width="4" height="1" fill="var(--surface)" stroke="var(--line-strong)" stroke-width=".03"/><path d="M1 0V1M2 0V1M3 0V1" stroke="var(--line)" stroke-width=".02"/><circle cx=".5" cy=".5" r=".36" fill="none" stroke="var(--muted)" stroke-width=".05"/><path d="M.86 .5H3.5M3.32 .36 3.5 .5 3.32 .64" fill="none" stroke="var(--muted)" stroke-width=".05" stroke-linecap="round"/><g font-size=".5" text-anchor="middle" fill="var(--ink)" font-family="system-ui"><text x=".5" y=".68">9</text><text x="1.5" y=".68">2</text><text x="2.5" y=".68">3</text><text x="3.5" y=".68">4</text></g></svg><span class="exn">2 + 3 + 4 = 9</span></div></div>
+      <div class="hs"><h4>Sandwich</h4>
+        <p>The number outside a row or column is the sum of the numbers <i>between</i> the 1 and the 9 in that line. A 0 means the 1 and the 9 are side by side.</p>
+        <div class="ex"><div class="exr"><em>12</em><div class="exc"><i class="">6</i><i class="">1</i><i class="m">3</i><i class="m">4</i><i class="m">5</i><i class="">9</i><i class="">2</i><i class="">7</i><i class="">8</i></div></div><span class="exn">Between 1 and 9: 3 + 4 + 5 = 12</span></div></div>
+      <div class="hs"><h4>X-Sums</h4>
+        <p>Look at the first number from the side with the clue, and call it X. The first X numbers from that side add up to the clue.</p>
+        <div class="ex"><div class="exr"><em>11</em><div class="exc"><i class="m">3</i><i class="m">2</i><i class="m">6</i><i class="">1</i><i class="">4</i><i class="">5</i><i class="">7</i><i class="">8</i><i class="">9</i></div></div><span class="exn">First number is 3, so 3 + 2 + 6 = 11</span></div></div>
+      <div class="hs"><h4>Galaxy theme</h4>
+        <p>In the Galaxy theme the numbers become the Sun and the planets in order: Sun = 1, Mercury = 2, Venus = 3, Earth = 4, Mars = 5, Jupiter = 6, Saturn = 7, Uranus = 8, Neptune = 9.</p></div>
+      <div class="hs contact"><h4>Need more help?</h4>
+        <p>Questions, ideas, or found a bug? Write to:</p>
+        <a class="mail" href="mailto:hanan.zulum@gmail.com?subject=Sudoku">hanan.zulum@gmail.com</a></div></section>
+      <section data-page="about" hidden><div class="about-hero"><b>Sudoku</b><span>Made by <strong>Hanan Zulum</strong></span></div>
+      <div class="hs"><h4>A short history of sudoku</h4>
+        <p><b>Roots in mathematics.</b> In the 1700s the Swiss mathematician Leonhard Euler studied “Latin squares”: grids where every symbol appears once in each row and column. That idea is the heart of sudoku, though Euler never made it a puzzle.</p>
+        <p><b>French newspapers, 1890s.</b> In 1892 the Paris paper <i>Le Siècle</i> printed a number puzzle built on a 9×9 magic square, and in 1895 its rival <i>La France</i> ran puzzles that were already very close to modern sudoku. They disappeared around the First World War.</p>
+        <p><b>Number Place, 1979.</b> The puzzle as we know it was created by Howard Garns, a retired architect from Indiana, USA. Dell Magazines published it as “Number Place” in 1979, with the 3×3 boxes that make it special.</p>
+        <p><b>Japan gives it a name, 1984.</b> The Japanese puzzle company Nikoli introduced it as <i>Sūji wa dokushin ni kagiru</i>, “the numbers must be single”. Nikoli’s president Maki Kaji shortened that to <b>Sudoku</b>. Nikoli also added the custom of elegant, symmetric puzzles crafted by hand.</p>
+        <p><b>A worldwide craze, 2004–2005.</b> Wayne Gould, a retired judge from New Zealand, spent years writing a computer program that could generate puzzles. He persuaded <i>The Times</i> in London to publish one in November 2004. Within months sudoku was in newspapers around the world, and variants like Killer sudoku soon followed.</p>
+        <p><b>Today.</b> The first World Sudoku Championship was held in Italy in 2006, and millions of people now solve sudoku every day, on paper and on screens, including in this app.</p></div>
+      <p class="note center">Version 2 · Works offline</p></section>
+    </div>
+  </aside>
+</div>
+
+<div class="overlay" id="welcome" hidden>
   <div class="sheet">
-    <h2>Appearance</h2>
-    <h3>Theme</h3>
-    <button class="auto-row" id="autoRow"><span><b>Match phone</b><small>Switches between Light and Night with your phone's setting</small></span><span class="sw"></span></button>
-    <div class="skins" id="skinList"></div>
-    <h3>Font</h3>
-    <div class="fonts" id="fontList"></div>
-    <button class="primary" id="setDone">Done</button>
+    <h2>Welcome to Sudoku</h2>
+    <p>Create an account to keep your progress and best times on every device, or jump straight in.</p>
+    <button class="primary" id="wSignup">Sign up</button>
+    <button class="primary alt" id="wLogin">Log in</button>
+    <button class="ghost" id="wGuest">Play as guest</button>
   </div>
 </div>
 
@@ -305,6 +499,18 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
   </div>
 </div>
 
+<div class="overlay" id="saveAsk" hidden>
+  <div class="sheet">
+    <h2>Save this puzzle?</h2>
+    <p>Your current game isn't finished. Save it to continue later from <b>Settings → Saved games</b>, or start fresh without saving.</p>
+    <button class="primary" id="askSave">Save for later</button>
+    <button class="primary alt" id="askDiscard">Don't save</button>
+    <button class="ghost" id="askCancel">Cancel</button>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="firebase.js"></script>
 <script>
 (() => {
 'use strict';
@@ -868,20 +1074,33 @@ function skinArt(key) {
 }
 
 // ---------- storage ----------
-const KEY = 'sudoku-pwa-v1';
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const saved = load();
-let S = saved.game || null;
-let stats = saved.stats || {};
-// skin 'auto' = Light or Night, following the phone's setting.
-let skin = saved.skin || (saved.theme === 'dark' ? 'night' : 'auto');
-if (skin === 'poet') skin = 'borges';
-let font = saved.font || 'auto';
-if (skin !== 'auto' && !SKINS[skin]) skin = 'auto';
+const KEY = 'sudoku-pwa-v1', LAST_USER = 'sudoku-pwa-user';
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let user = lsGet(LAST_USER);                       // signed-in account {uid, email, name} or null for guest
+const storeKey = () => (user ? KEY + ':' + user.uid : KEY);
+let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], pendingResults = [], savedAt = 0;
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
-const curSkin = () => (skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
-if (font !== 'auto' && !FONTS[font]) font = 'auto';
-function persist() { try { localStorage.setItem(KEY, JSON.stringify({ game: S, stats, skin, font })); } catch (e) {} }
+// skin 'auto' = Light or Night, following the phone's setting.
+const curSkin = () => (S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
+function applyData(d) {
+  d = d || {};
+  S = d.game && d.game.puzzle ? d.game : null;
+  if (S && !S.history) S.history = [];
+  stats = d.stats || {};
+  skin = d.skin || (d.theme === 'dark' ? 'night' : 'auto');
+  if (skin === 'poet') skin = 'borges';
+  if (skin !== 'auto' && !SKINS[skin]) skin = 'auto';
+  font = d.font && (d.font === 'auto' || FONTS[d.font]) ? d.font : 'auto';
+  settings = Object.assign({ instant: true }, d.settings || {});
+  hist = Array.isArray(d.hist) ? d.hist : [];
+  saved = Array.isArray(d.saved) ? d.saved.filter(e => e && e.game && e.game.puzzle) : [];
+  pendingResults = Array.isArray(d.pendingResults) ? d.pendingResults : [];
+  savedAt = d.savedAt || 0;
+}
+const snapshotData = () => ({ game: S, stats, skin, font, settings, hist, saved, pendingResults, savedAt });
+function persist() { savedAt = Date.now(); lsSet(storeKey(), snapshotData()); }
+applyData(lsGet(storeKey()));
 
 let sel = -1, notesMode = false, paused = false, generating = false;
 
@@ -1001,7 +1220,8 @@ function render() {
   if (!S) return;
   const selV = sel >= 0 ? S.values[sel] : 0;
   const counts = new Array(10).fill(0);
-  for (let i = 0; i < 81; i++) { const v = S.values[i]; if (v && v === S.solution[i]) counts[v]++; }
+  const full = S.values.every(v => v), showWrong = settings.instant || full;
+  for (let i = 0; i < 81; i++) { const v = S.values[i]; if (v && (!settings.instant || v === S.solution[i])) counts[v]++; }
   for (let i = 0; i < 81; i++) {
     const { el, v, ns } = cells[i];
     const val = S.values[i], given = S.puzzle[i] !== 0;
@@ -1016,7 +1236,7 @@ function render() {
     if (given) cls += ' given';
     if (sel >= 0 && i !== sel && (R[i] === R[sel] || C[i] === C[sel] || B[i] === B[sel])) cls += ' peer';
     if (selV && val === selV && i !== sel) cls += ' same';
-    if (val && !given && val !== S.solution[i]) cls += ' wrong';
+    if (showWrong && val && !given && val !== S.solution[i]) cls += ' wrong';
     if (i === sel) cls += ' sel';
     const keep = el.className.match(/\b(shake|pop)\b/g);
     el.className = cls + (keep ? ' ' + keep.join(' ') : '');
@@ -1031,8 +1251,8 @@ function render() {
   pad.classList.toggle('notes-mode', notesMode);
   $('#notesBtn').classList.toggle('on', notesMode);
   $('#notesBadge').textContent = notesMode ? 'ON' : 'OFF';
-  $('#diffLabel').innerHTML = `<b>${DIFFS[S.diff].name}</b>`;
-  $('#mistakes').textContent = S.mistakes;
+  $('#diffLabel').innerHTML = `<b>${DIFFS[S.diff].name}</b>${S.chal ? ` · vs ${esc(S.chal.vs)}` : ''}`;
+  $('#mistWrap').innerHTML = settings.instant ? `Mistakes <b id="mistakes">${S.mistakes}</b>` : 'Mistakes <b>off</b>';
   $('#pauseCover').hidden = !paused;
   $('#pauseIc').innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M9 6v12M15 6v12"/>';
   updateTimer();
@@ -1049,10 +1269,10 @@ function toast(msg, ms = 1800) {
 }
 
 // ---------- appearance ----------
-function fontKey() { return font === 'auto' ? SKINS[curSkin()].font : font; }
+function fontKey() { const f = S && S.chal && !S.done ? S.chal.font : font; return f === 'auto' || !FONTS[f] ? SKINS[curSkin()].font : f; }
 function applyAppearance() {
   const root = document.documentElement;
-  root.dataset.skin = skin;
+  root.dataset.skin = S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin;   // a challenge uses the sender's theme
   const f = FONTS[fontKey()];
   root.style.setProperty('--font', f.css);
   root.style.setProperty('--fs', f.fs || 1);
@@ -1071,7 +1291,7 @@ function applyAppearance() {
   for (const k of ['undo', 'erase', 'notes', 'hint']) $('#ic-' + k).innerHTML = I[icons[k]];
   $('#themeColor').content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f5f9';
 }
-function openSettings() {
+function buildAppearance() {
   const cs = curSkin();
   $('#autoRow').classList.toggle('on', skin === 'auto');
   const sl = $('#skinList'); sl.innerHTML = '';
@@ -1085,7 +1305,7 @@ function openSettings() {
     const pv = b.querySelector('.pv');
     if (a.thumbBg) pv.style.background = a.thumbBg;
     pv.innerHTML = (a.thumbDeco || '') + `<div class="mini" style="background:var(--surface);color:var(--user);border:2px solid var(--line-strong);font-family:${FONTS[sk.font].css.replace(/"/g, "'")}">5</div>`;
-    b.addEventListener('click', () => { skin = k; applyAppearance(); persist(); openSettings(); });
+    b.addEventListener('click', () => { skin = k; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
     sl.append(b);
   }
   const fl = $('#fontList'); fl.innerHTML = '';
@@ -1094,10 +1314,9 @@ function openSettings() {
     const b = document.createElement('button');
     b.className = 'font' + (k === font ? ' on' : '');
     b.innerHTML = `<b style="font-family:${f.css.replace(/"/g, "'")}">${f.sample || '1 2 3 Aa'}</b><small>${k === 'auto' ? 'Theme default · ' + FONTS[SKINS[cs].font].name : f.name}</small>`;
-    b.addEventListener('click', () => { font = k; applyAppearance(); persist(); openSettings(); });
+    b.addEventListener('click', () => { font = k; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
     fl.append(b);
   }
-  $('#setSheet').hidden = false;
 }
 
 // ---------- actions ----------
@@ -1107,7 +1326,7 @@ function snapshot() {
   if (S.history.length > 200) S.history.shift();
 }
 function clearPeerNotes(i, v) { for (const p of PEERS[i]) S.notes[p] &= ~(1 << v); }
-const isLocked = i => S.puzzle[i] !== 0 || (S.values[i] && S.values[i] === S.solution[i]);
+const isLocked = i => S.puzzle[i] !== 0 || (settings.instant && S.values[i] && S.values[i] === S.solution[i]);
 
 function input(v) {
   if (!canPlay()) return;
@@ -1119,10 +1338,12 @@ function input(v) {
   } else {
     if (S.values[sel] === v) return;
     snapshot(); S.values[sel] = v; S.notes[sel] = 0;
-    if (v !== S.solution[sel]) { S.mistakes++; flash(sel, 'shake'); if (navigator.vibrate) navigator.vibrate(40); }
+    if (!settings.instant) { clearPeerNotes(sel, v); flash(sel, 'pop'); }
+    else if (v !== S.solution[sel]) { S.mistakes++; flash(sel, 'shake'); if (navigator.vibrate) navigator.vibrate(40); }
     else { clearPeerNotes(sel, v); flash(sel, 'pop'); }
   }
   persist(); render(); checkWin();
+  if (!settings.instant && !S.done && S.values.every(x => x)) toast('The board is full, but some numbers are wrong. They are now marked in red.', 4000);
 }
 function erase() {
   if (!canPlay() || sel < 0 || isLocked(sel)) return;
@@ -1139,6 +1360,7 @@ function undo() {
 }
 function hint() {
   if (!canPlay()) return;
+  if (S.chal) { toast('Hints are off in challenges'); return; }
   let i = sel;
   if (i < 0 || isLocked(i)) {
     const open = [];
@@ -1154,18 +1376,29 @@ function hint() {
 function checkWin() {
   for (let i = 0; i < 81; i++) if (S.values[i] !== S.solution[i]) return;
   S.done = true; sel = -1;
+  const t = Math.floor(S.elapsed);
+  if (S.chal) {                                    // challenge: the time goes to the challenge, not to level stats
+    pendingResults.push({ id: S.chal.id, t, m: settings.instant ? S.mistakes : null });
+    persist(); render(); flushResults().then(() => refreshSocial(true));
+    setTimeout(applyAppearance, 500);             // back to the player's own theme and font
+    $('#wTime').textContent = fmt(t); $('#wMist').textContent = settings.instant ? S.mistakes : '–'; $('#wBest').textContent = '–';
+    $('#winSub').textContent = `Challenge vs ${S.chal.vs} · the result appears in Settings → Friends once you’ve both finished.`;
+    setTimeout(() => { $('#winSheet').hidden = false; }, 450);
+    return;
+  }
   const st = stats[S.diff] || (stats[S.diff] = { played: 1, won: 0, best: null });
   st.won++;
-  const t = Math.floor(S.elapsed);
   const isBest = st.best == null || t < st.best;
   if (isBest) st.best = t;
+  hist.push({ d: Date.now(), k: S.diff, t, m: settings.instant ? S.mistakes : null });
+  if (hist.length > 400) hist = hist.slice(-400);
   if (!UNLOCK_ALL) {
     const opened = ORDER.filter(k => { const [need, n] = unlockRule(k); return ORDER.indexOf(k) > 1 && need === S.diff && st.won === n; });
     if (opened.length) setTimeout(() => toast(`Unlocked: ${opened.map(k => DIFFS[k].name).join(', ')}!`, 3500), 900);
   }
-  persist(); render();
+  persist(); render(); pushCloud();
   $('#wTime').textContent = fmt(t);
-  $('#wMist').textContent = S.mistakes;
+  $('#wMist').textContent = settings.instant ? S.mistakes : '–';
   $('#wBest').textContent = fmt(st.best);
   $('#winSub').textContent = DIFFS[S.diff].name + (isBest ? ' · New best time!' : '') + (S.hints ? ` · ${S.hints} hint${S.hints > 1 ? 's' : ''}` : '');
   setTimeout(() => { $('#winSheet').hidden = false; }, 450);
@@ -1184,8 +1417,9 @@ async function newGame(diff) {
   const st = stats[diff] || (stats[diff] = { played: 0, won: 0, best: null });
   st.played++;
   sel = -1; paused = false; notesMode = false; generating = false;
-  persist();
+  persist(); pushCloud();
   $('#loading').hidden = true;
+  applyAppearance();
   setupCages();
   render();
   if (S.cage) toast('Killer: the numbers in each dashed cage add up to its small sum, with no repeats in a cage.', 5000);
@@ -1219,7 +1453,7 @@ function openNew() {
     b.className = 'diff' + (open ? '' : ' locked');
     if (open) {
       b.innerHTML = `<div><b>${d.name}</b><em>${d.note}</em></div><span>${st && st.best != null ? 'Best ' + fmt(st.best) + '<br>' : ''}${st ? st.won : 0} won</span>`;
-      b.addEventListener('click', () => newGame(k));
+      b.addEventListener('click', () => askThen(() => newGame(k)));
     } else {
       const [prev, n] = unlockRule(k), have = Math.min((stats[prev] || {}).won || 0, n);
       b.innerHTML = `<div><b>${d.name}</b><em>Win ${n} ${DIFFS[prev].name} games to unlock</em></div><span><svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${have}/${n}</span>`;
@@ -1228,7 +1462,628 @@ function openNew() {
     list.append(b);
   }
   $('#cancelNew').hidden = !S;
+  $('#newSaved').hidden = !saved.length;
+  $('#newSaved').textContent = `Saved games (${saved.length})`;
   $('#newSheet').hidden = false;
+}
+
+// ---------- settings panel ----------
+const PAGE_TITLES = { friends: 'Friends', friend: 'Compare', challenge: 'New challenge', notifications: 'Notifications', saved: 'Saved games', home: 'Settings', account: 'Account', appearance: 'Appearance', gameplay: 'Gameplay', progress: 'Progress', help: 'Help', about: 'About' };
+let pageStack = [], curPage = 'home', acctTab = 'signup';
+function openPanel(page) {
+  pageStack = []; curPage = 'home';
+  $('#setSheet').hidden = false;
+  showPage(page || 'home', true);
+  if (page && page !== 'home') pageStack = ['home'];
+}
+function closePanel() { $('#setSheet').hidden = true; }
+function showPage(page, isBack) {
+  if (!isBack && page !== curPage) pageStack.push(curPage);
+  curPage = page;
+  document.querySelectorAll('#pBody section').forEach(sec => { sec.hidden = sec.dataset.page !== page; });
+  $('#pTitle').textContent = PAGE_TITLES[page];
+  $('#pBack').hidden = page === 'home';
+  $('#pBody').scrollTop = 0;
+  if (page === 'home') { buildProfileCard(); $('#savedCnt').textContent = saved.length ? saved.length : ''; updateBadges(); }
+  if (page === 'appearance') buildAppearance();
+  if (page === 'gameplay') buildGameplay();
+  if (page === 'account') buildAccount();
+  if (page === 'progress') buildProgress();
+  if (page === 'saved') buildSaved();
+  if (page === 'friends') { buildFriends(); if (user && FB) refreshSocial(true); }
+  if (page === 'friend') buildFriend();
+  if (page === 'challenge') buildChallenge();
+  if (page === 'notifications') buildNotifications();
+}
+function buildGameplay() { $('#instantRow').classList.toggle('on', !!settings.instant); }
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function buildProfileCard() {
+  const el = $('#profCard');
+  if (user) {
+    el.innerHTML = `<div class="av">${esc((user.name || user.email || '?')[0].toUpperCase())}</div><div class="pi"><b>${esc(user.name || 'Player')}</b><small>${esc(user.email)}</small><small>${syncNote()}</small></div><div class="pa"><button class="btn" data-acct="1">Account</button></div>`;
+  } else {
+    el.innerHTML = `<div class="av">?</div><div class="pi"><b>Guest</b><small>${cloudReady() ? 'Sign up to keep your progress on every device' : 'Progress is saved on this device'}</small></div>${cloudReady() ? '<div class="pa"><button class="btn pri" data-tab="signup">Sign up</button><button class="btn" data-tab="login">Log in</button></div>' : ''}`;
+  }
+  el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { acctTab = b.dataset.tab; showPage('account'); }));
+  el.querySelectorAll('[data-acct]').forEach(b => b.addEventListener('click', () => showPage('account')));
+}
+function syncNote() {
+  if (!navigator.onLine) return 'Offline · will sync when online';
+  if (syncState === 'saving') return 'Syncing…';
+  if (syncState === 'error') return 'Sync failed · will retry';
+  return lastSync ? 'Synced ' + new Date(lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Synced';
+}
+
+// ---------- online accounts (Firebase) ----------
+let FB = null, auth = null, db = null, lastSync = 0, syncState = '', pendingSignup = false, pushTimer = 0, lookupsDone = false;
+const cloudReady = () => !!FB;
+function initCloud() {
+  const cfg = window.SUDOKU_FIREBASE_CONFIG;
+  if (!window.FBX || !cfg || !cfg.apiKey || /^PASTE/.test(cfg.apiKey)) return;
+  try {
+    const app = FBX.initializeApp(cfg);
+    auth = FBX.getAuth(app); db = FBX.getFirestore(app); FB = FBX;
+    FBX.onAuthStateChanged(auth, onAuth);
+  } catch (e) { console.warn('Firebase not available', e); FB = null; }
+}
+function switchProfile(next) {
+  persist();
+  user = next; lsSet(LAST_USER, user);
+  applyData(lsGet(storeKey()));
+  sel = -1; paused = false; notesMode = false;
+  applyAppearance(); setupCages(); render(); updateTimer();
+  if (!S) openNew(); else $('#newSheet').hidden = true;
+}
+async function onAuth(u) {
+  if (!u) { if (user) switchProfile(null); social.friends = []; social.incoming = []; social.outgoing = []; social.challenges = []; startSocial(); refreshPanel(); return; }
+  const me = { uid: u.uid, email: u.email, name: u.displayName || (user && user.uid === u.uid ? user.name : '') };
+  if (pendingSignup) {                 // a guest just signed up: their current progress becomes the account's
+    pendingSignup = false;
+    persist(); const carry = snapshotData();
+    user = me; lsSet(LAST_USER, user); lsSet(storeKey(), carry);
+    await pushCloud(true);
+  } else if (!user || user.uid !== u.uid) {
+    switchProfile(me);
+  } else { user = me; lsSet(LAST_USER, user); }
+  await pullCloud();
+  lookupsDone = false; startSocial(); registerPush();
+  refreshPanel();
+  if (openFriendsOnLoad) { openFriendsOnLoad = false; openPanel('friends'); }
+}
+function mergeData(local, remote) {
+  const out = Object.assign({}, local);
+  const st = {}, keys = new Set([...Object.keys(local.stats || {}), ...Object.keys(remote.stats || {})]);
+  for (const k of keys) {
+    const a = (local.stats || {})[k] || {}, b = (remote.stats || {})[k] || {};
+    const bests = [a.best, b.best].filter(x => x != null);
+    st[k] = { played: Math.max(a.played || 0, b.played || 0), won: Math.max(a.won || 0, b.won || 0), best: bests.length ? Math.min(...bests) : null };
+  }
+  out.stats = st;
+  const seen = new Set(), h = [];
+  for (const e of [...(local.hist || []), ...(remote.hist || [])]) { const id = e.d + e.k; if (!seen.has(id)) { seen.add(id); h.push(e); } }
+  out.hist = h.sort((x, y) => x.d - y.d).slice(-400);
+  if ((remote.savedAt || 0) > (local.savedAt || 0)) {      // the newer device wins for preferences and the game in progress
+    out.game = remote.game || null; out.skin = remote.skin; out.font = remote.font; out.settings = remote.settings; out.saved = remote.saved || []; out.savedAt = remote.savedAt;
+  }
+  return out;
+}
+async function pullCloud() {
+  if (!FB || !user || !navigator.onLine) return;
+  try {
+    const snap = await FB.getDoc(FB.doc(db, 'players', user.uid));
+    if (snap.exists()) {
+      const remote = JSON.parse(snap.data().data || '{}');
+      persist();
+      const merged = mergeData(snapshotData(), remote);
+      applyData(merged); lsSet(storeKey(), merged);
+      sel = -1; applyAppearance(); setupCages(); render(); updateTimer();
+      if (!S) openNew();
+    }
+    await pushCloud(true);
+  } catch (e) { console.warn(e); syncState = 'error'; }
+}
+function pushCloud(now) {
+  if (!FB || !user) return Promise.resolve();
+  clearTimeout(pushTimer);
+  const go = async () => {
+    if (!navigator.onLine) return;
+    syncState = 'saving';
+    try {
+      const d = snapshotData();
+      const game = d.game ? Object.assign({}, d.game, { history: [] }) : null;   // undo history stays on the device
+      const savedLite = (d.saved || []).map(e => Object.assign({}, e, { game: Object.assign({}, e.game, { history: [] }) }));
+      await FB.setDoc(FB.doc(db, 'players', user.uid), { username: user.name || '', email: user.email || '', updatedAt: Date.now(),
+        data: JSON.stringify(Object.assign({}, d, { game, saved: savedLite })) });
+      await FB.setDoc(FB.doc(db, 'profiles', user.uid), publicSummary(), { merge: true });
+      if (!lookupsDone) { lookupsDone = true; ensureLookups(); }
+      lastSync = Date.now(); syncState = '';
+    } catch (e) { console.warn(e); syncState = 'error'; }
+    refreshPanel();
+  };
+  if (now) return go();
+  pushTimer = setTimeout(go, 1500);
+  return Promise.resolve();
+}
+window.addEventListener('online', () => { pullCloud(); refreshSocial(true); });
+function refreshPanel() { if (!$('#setSheet').hidden && (curPage === 'home' || curPage === 'account')) showPage(curPage, true); }
+const AUTH_ERRORS = {
+  'auth/email-already-in-use': 'An account with this email already exists. Try logging in.',
+  'auth/invalid-email': 'That email address doesn’t look right.',
+  'auth/weak-password': 'Please use a password with at least 6 characters.',
+  'auth/invalid-credential': 'Wrong email or password.',
+  'auth/wrong-password': 'Wrong email or password.',
+  'auth/user-not-found': 'No account with this email. Try signing up.',
+  'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
+  'auth/network-request-failed': 'No internet connection. Connect and try again.',
+  'username-taken': 'That username is taken. Please choose another one.',
+};
+const authMsg = e => AUTH_ERRORS[e && e.code] || 'Something went wrong. Please try again.';
+function buildAccount() {
+  const el = $('#acctBody');
+  if (!cloudReady()) {
+    el.innerHTML = `<div class="prof"><div class="av">?</div><div class="pi"><b>Playing as guest</b><small>Progress is saved on this device</small></div></div>
+      <p class="note">Online accounts aren’t switched on in this copy of the app yet. The game works fully as a guest, and your progress is kept on this device.</p>`;
+    return;
+  }
+  if (user) {
+    el.innerHTML = `<div class="prof"><div class="av">${esc((user.name || user.email || '?')[0].toUpperCase())}</div><div class="pi"><b>${esc(user.name || 'Player')}</b><small>${esc(user.email)}</small><small>${syncNote()}</small></div></div>
+      <p class="note">Your progress, best times, unlocked levels and settings are saved to your account. Log in with the same email on another phone or tablet to continue there.</p>
+      <div class="pa" style="display:flex;gap:8px"><button class="btn" id="aSync">Sync now</button><button class="btn" id="aOut">Log out</button></div>`;
+    $('#aSync').addEventListener('click', async () => { await pullCloud(); refreshPanel(); toast(navigator.onLine ? 'Synced' : 'You are offline'); });
+    $('#aOut').addEventListener('click', async () => { await pushCloud(true); await FB.signOut(auth); toast('Logged out. Playing as guest.'); });
+    return;
+  }
+  const signup = acctTab === 'signup';
+  el.innerHTML = `<div class="tabs"><button data-t="signup" class="${signup ? 'on' : ''}">Sign up</button><button data-t="login" class="${signup ? '' : 'on'}">Log in</button></div>
+    <form id="aForm" novalidate>
+      ${signup ? '<label class="field"><span>Username</span><input id="aName" autocomplete="username" maxlength="24" required></label>' : ''}
+      <label class="field"><span>Email</span><input id="aEmail" type="email" autocomplete="email" required></label>
+      <label class="field"><span>Password</span><input id="aPass" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required></label>
+      <div class="err" id="aErr"></div>
+      <button class="primary" style="width:100%" type="submit">${signup ? 'Create account' : 'Log in'}</button>
+      ${signup ? '' : '<button type="button" class="link" id="aForgot">Forgot password?</button>'}
+    </form>
+    <button class="ghost" id="aGuest">Play as guest</button>
+    <p class="note">${signup ? 'Your current progress on this device moves into your new account.' : 'Logging in loads your saved progress from your account.'}</p>`;
+  el.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { acctTab = b.dataset.t; buildAccount(); }));
+  $('#aGuest').addEventListener('click', closePanel);
+  const err = m => { $('#aErr').textContent = m; $('#aErr').classList.remove('ok'); };
+  if ($('#aForgot')) $('#aForgot').addEventListener('click', async () => {
+    const email = $('#aEmail').value.trim();
+    if (!email) return err('Type your email above first.');
+    try { await FB.sendPasswordResetEmail(auth, email); $('#aErr').textContent = 'Password reset email sent. Check your inbox.'; $('#aErr').classList.add('ok'); }
+    catch (e) { err(authMsg(e)); }
+  });
+  $('#aForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('#aEmail').value.trim(), pass = $('#aPass').value, name = signup ? $('#aName').value.trim() : '';
+    if (signup && !name) return err('Please choose a username.');
+    if (signup && !/^[A-Za-z0-9_.\-]{3,20}$/.test(name)) return err('Usernames are 3–20 letters, numbers, dots, dashes or underscores.');
+    if (!email || !pass) return err('Please fill in your email and password.');
+    if (!navigator.onLine) return err(AUTH_ERRORS['auth/network-request-failed']);
+    const btn = e.submitter || $('#aForm .primary'); btn.disabled = true; btn.textContent = 'Please wait…';
+    try {
+      if (signup) {
+        if ((await FB.getDoc(FB.doc(db, 'usernames', nameKey(name)))).exists()) throw { code: 'username-taken' };
+        pendingSignup = true;
+        const cred = await FB.createUserWithEmailAndPassword(auth, email, pass);
+        await FB.updateProfile(cred.user, { displayName: name });
+        user = { uid: cred.user.uid, email, name }; lsSet(LAST_USER, user);
+        try { await FB.setDoc(FB.doc(db, 'usernames', nameKey(name)), { uid: user.uid, username: name }); await FB.setDoc(FB.doc(db, 'emails', nameKey(email)), { uid: user.uid, username: name }); } catch (e) {}
+        await pushCloud(true);
+        toast(`Welcome, ${name}!`);
+      } else {
+        await FB.signInWithEmailAndPassword(auth, email, pass);
+        toast('Logged in');
+      }
+      showPage('home', true); pageStack = [];
+    } catch (ex) { pendingSignup = false; err(authMsg(ex)); btn.disabled = false; btn.textContent = signup ? 'Create account' : 'Log in'; }
+  });
+}
+
+// ---------- saved (unfinished) games ----------
+const MAX_SAVED = 30;
+const hasProgress = g => !!(g && !g.done && (g.values.some((v, i) => v && !g.puzzle[i]) || g.notes.some(n => n) || g.elapsed > 20));
+let askAction = null;
+function askThen(fn) {
+  if (!hasProgress(S)) { fn(); return; }
+  askAction = fn;
+  $('#saveAsk').hidden = false;
+}
+function saveCurrent() {
+  if (!hasProgress(S)) return;
+  saved.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), game: Object.assign({}, S, { history: [] }) });
+  if (saved.length > MAX_SAVED) saved = saved.slice(0, MAX_SAVED);
+  persist(); pushCloud();
+}
+function resumeSaved(id) {
+  const e = saved.find(x => x.id === id); if (!e) return;
+  askThen(() => {
+    saved = saved.filter(x => x.id !== id);
+    S = Object.assign({ history: [] }, e.game);
+    sel = -1; paused = false; notesMode = false;
+    persist(); pushCloud();
+    closePanel(); $('#newSheet').hidden = true; $('#winSheet').hidden = true;
+    applyAppearance(); setupCages(); render(); updateTimer();
+    toast(`Continuing your ${(DIFFS[S.diff] || {}).name || ''} game`);
+  });
+}
+const BIN = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>';
+function armDelete(btn, armedText, run) {                 // tap once to arm, tap again within 3 s to delete
+  if (btn.classList.contains('armed')) { run(); return; }
+  const before = btn.innerHTML;
+  btn.classList.add('armed'); btn.innerHTML = BIN + `<span>${armedText}</span>`;
+  setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.innerHTML = before; } }, 3000);
+}
+function miniBoard(g) {
+  let h = '';
+  for (let i = 0; i < 81; i++) { const v = g.values[i]; h += `<i class="${g.puzzle[i] ? 'g' : ''}${C[i] % 3 === 2 && C[i] < 8 ? ' br' : ''}${R[i] % 3 === 2 && R[i] < 8 ? ' bb' : ''}">${v || ''}</i>`; }
+  return `<div class="mb">${h}</div>`;
+}
+function buildSaved() {
+  const el = $('#savedBody');
+  if (!saved.length) {
+    el.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><p class="note center">No saved games yet.<br>If you start a new game before finishing one, choose <b>Save for later</b> and it will appear here.</p></div>';
+    return;
+  }
+  el.innerHTML = `<div class="sv-top"><span>${saved.length} saved game${saved.length > 1 ? 's' : ''}</span><button class="del-all" id="delAll">${BIN}<span>Delete all</span></button></div>`
+    + saved.map(e => {
+      const g = e.game, filled = g.values.filter(v => v).length;
+      const when = new Date(e.at).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `<div class="sv"><button class="sv-open" data-id="${e.id}">${miniBoard(g)}<span class="sv-i"><b>${esc((DIFFS[g.diff] || {}).name || g.diff)}</b><small>Saved ${when}</small><small>${fmt(g.elapsed)} played · ${Math.round(filled / 81 * 100)}% filled</small><span class="sv-go">Continue →</span></span></button>`
+        + `<button class="bin" data-del="${e.id}" aria-label="Delete this saved game">${BIN}</button></div>`;
+    }).join('');
+  el.querySelectorAll('.sv-open').forEach(b => b.addEventListener('click', () => resumeSaved(b.dataset.id)));
+  el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => armDelete(b, 'Delete?', () => {
+    saved = saved.filter(x => x.id !== b.dataset.del); persist(); pushCloud(); buildSaved(); toast('Saved game deleted');
+  })));
+  $('#delAll').addEventListener('click', e => armDelete(e.currentTarget, 'Tap again to delete all', () => {
+    saved = []; persist(); pushCloud(); buildSaved(); toast('All saved games deleted');
+  }));
+}
+
+// ---------- friends, challenges and notifications ----------
+// Firestore layout (see firestore.rules):
+//   usernames/{name} {uid, username}   emails/{email} {uid, username}     lookups for "add friend"
+//   profiles/{uid}   {username, friends[], summary{level:{won,played,best}}, recent[]}   readable by friends
+//   friendRequests/{from_to} {from, fromName, to, toName, status}         challenges/{id} {from, to, puzzle, results{}}
+//   tokens/{uid} {list[]}   push tokens, used by the optional Cloud Functions
+const social = { incoming: [], outgoing: [], challenges: [], friends: [], profiles: {}, loaded: false };
+let socialTimer = 0, friendSel = null, chalDraft = null;
+const NOTIFY_KEY = 'sudoku-pwa-notify';                        // per device: notifications on/off
+const notifyOn = () => !!lsGet(NOTIFY_KEY) && 'Notification' in window && Notification.permission === 'granted';
+const seenKey = () => 'sudoku-pwa-seen:' + (user ? user.uid : '');
+const nameKey = n => String(n || '').trim().toLowerCase();
+const otherOf = c => (c.from === user.uid ? { uid: c.to, name: c.toName } : { uid: c.from, name: c.fromName });
+
+async function refreshSocial(quiet) {
+  if (!FB || !user || !navigator.onLine) return;
+  const me = user.uid, q = (col, field) => FB.getDocs(FB.query(FB.collection(db, col), FB.where(field, '==', me)));
+  try {
+    const [inc, out, cin, cout, prof] = await Promise.all([q('friendRequests', 'to'), q('friendRequests', 'from'), q('challenges', 'to'), q('challenges', 'from'),
+      FB.getDoc(FB.doc(db, 'profiles', me))]);
+    const list = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    let friends = (prof.exists() && prof.data().friends) || [];
+    // requests I sent that were accepted: add them on my side too, then tidy up the request
+    for (const r of list(out).filter(r => r.status === 'accepted')) {
+      await FB.setDoc(FB.doc(db, 'profiles', me), { friends: FB.arrayUnion(r.to) }, { merge: true });
+      if (!friends.includes(r.to)) friends = friends.concat(r.to);
+      FB.deleteDoc(FB.doc(db, 'friendRequests', r.id)).catch(() => {});
+    }
+    social.incoming = list(inc).filter(r => r.status === 'pending');
+    social.outgoing = list(out).filter(r => r.status === 'pending');
+    social.challenges = list(cin).concat(list(cout)).sort((a, b) => b.createdAt - a.createdAt).slice(0, 40);
+    social.friends = friends;
+    for (const uid of friends) {
+      try { const p = await FB.getDoc(FB.doc(db, 'profiles', uid)); social.profiles[uid] = p.exists() ? p.data() : null; } catch (e) { social.profiles[uid] = null; }
+    }
+    social.loaded = true;
+    announce(quiet);
+    await flushResults();
+  } catch (e) { console.warn('social', e); }
+  updateBadges();
+  if (!$('#setSheet').hidden) {                    // redraw only; never start another refresh from here
+    if (curPage === 'friends') buildFriends();
+    else if (curPage === 'friend') buildFriend();
+    else if (curPage === 'home') buildProfileCard();
+  }
+}
+function socialName(uid) {
+  const p = social.profiles[uid]; if (p && p.username) return p.username;
+  const c = social.challenges.find(c => c.from === uid || c.to === uid); if (c) return c.from === uid ? c.fromName : c.toName;
+  return 'Friend';
+}
+// Things that need the player: incoming requests, new challenges, challenges ready to play.
+function actionable() {
+  if (!user) return [];
+  const me = user.uid, a = social.incoming.map(r => ({ id: 'fr:' + r.id, title: 'New friend request', body: `${r.fromName} wants to be your friend` }));
+  for (const c of social.challenges) {
+    const o = otherOf(c), mine = c.results && c.results[me];
+    if (c.to === me && c.status === 'pending') a.push({ id: 'ch:' + c.id, title: 'New challenge!', body: `${c.fromName} challenges you to ${c.levelName}` });
+    if (c.from === me && c.status === 'accepted') a.push({ id: 'ca:' + c.id, title: 'Challenge accepted', body: `${o.name} accepted your ${c.levelName} challenge`, info: true });
+    if (c.from === me && c.status === 'declined') a.push({ id: 'cd:' + c.id, title: 'Challenge declined', body: `${o.name} declined your ${c.levelName} challenge`, info: true });
+    if (c.status === 'done') a.push({ id: 'cr:' + c.id, title: c.winner === me ? 'You won a challenge! 🏆' : 'Challenge finished', body: c.winner === me ? `You beat ${o.name} on ${c.levelName}` : `${o.name} won the ${c.levelName} challenge`, info: true });
+    if (c.status === 'accepted' && !mine && c.to === me) a.push({ id: 'cp:' + c.id, title: '', body: '', silent: true });
+  }
+  return a;
+}
+function announce(quiet) {
+  const seen = new Set(lsGet(seenKey()) || []), fresh = actionable().filter(x => !seen.has(x.id) && !x.silent);
+  actionable().forEach(x => seen.add(x.id)); lsSet(seenKey(), [...seen].slice(-500));
+  if (!fresh.length || quiet) return;
+  if (document.hidden && notifyOn() && navigator.serviceWorker) {
+    navigator.serviceWorker.ready.then(reg => fresh.forEach(x => reg.showNotification(x.title, { body: x.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: x.id, data: { url: './?open=friends' } }))).catch(() => {});
+  } else toast(fresh.length === 1 ? `${fresh[0].title}: ${fresh[0].body}` : `${fresh.length} new updates in Friends`, 4000);
+}
+function badgeCount() {
+  if (!user) return 0;
+  const me = user.uid;
+  return social.incoming.length + social.challenges.filter(c => (c.to === me && c.status === 'pending') || (c.status === 'accepted' && c.to === me && !(c.results || {})[me])).length;
+}
+function updateBadges() {
+  const n = badgeCount();
+  $('#setBtn').classList.toggle('dot', n > 0);
+  const el = $('#friendsCnt'); if (el) el.textContent = n || '';
+}
+function startSocial() {
+  clearInterval(socialTimer);
+  if (!FB || !user) { updateBadges(); return; }
+  refreshSocial(true);
+  socialTimer = setInterval(() => { if (!document.hidden || notifyOn()) refreshSocial(); }, 45000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && user && FB) refreshSocial(); });
+
+// ---- public profile: what friends can see
+function publicSummary() {
+  const summary = {};
+  for (const k of Object.keys(DIFFS)) { const s = stats[k]; if (s) summary[k] = { won: s.won || 0, played: s.played || 0, best: s.best == null ? null : s.best }; }
+  return { username: user.name || '', usernameLower: nameKey(user.name), summary, recent: hist.slice(-120).map(h => ({ d: h.d, k: h.k, t: h.t })), updatedAt: Date.now() };
+}
+async function ensureLookups() {             // make sure people can find this player by username and email
+  try {
+    const un = FB.doc(db, 'usernames', nameKey(user.name)), em = FB.doc(db, 'emails', nameKey(user.email));
+    if (user.name && !(await FB.getDoc(un)).exists()) await FB.setDoc(un, { uid: user.uid, username: user.name });
+    if (user.email && !(await FB.getDoc(em)).exists()) await FB.setDoc(em, { uid: user.uid, username: user.name || '' });
+  } catch (e) { /* already taken or offline: fine */ }
+}
+
+// ---- friend requests
+async function sendFriendRequest(text) {
+  const t = nameKey(text);
+  if (!t) throw new Error('Type a username or an email address.');
+  const found = await FB.getDoc(FB.doc(db, t.includes('@') ? 'emails' : 'usernames', t));
+  if (!found.exists()) throw new Error(t.includes('@') ? 'No player with that email.' : 'No player with that username.');
+  const { uid, username } = found.data();
+  if (uid === user.uid) throw new Error('That’s you! Try a friend’s username.');
+  if (social.friends.includes(uid)) throw new Error(`${username} is already your friend.`);
+  const reverse = social.incoming.find(r => r.from === uid);
+  if (reverse) { await acceptRequest(reverse); return `${username} had already asked you, so you’re now friends!`; }
+  await FB.setDoc(FB.doc(db, 'friendRequests', user.uid + '_' + uid), { from: user.uid, fromName: user.name || '', to: uid, toName: username, status: 'pending', at: Date.now() });
+  return `Friend request sent to ${username}.`;
+}
+async function acceptRequest(r) {
+  await FB.updateDoc(FB.doc(db, 'friendRequests', r.id), { status: 'accepted' });
+  await FB.setDoc(FB.doc(db, 'profiles', user.uid), { friends: FB.arrayUnion(r.from) }, { merge: true });
+  toast(`You and ${r.fromName} are now friends`);
+  await refreshSocial(true);
+}
+async function removeFriend(uid) {
+  await FB.setDoc(FB.doc(db, 'profiles', user.uid), { friends: FB.arrayRemove(uid) }, { merge: true });
+  social.friends = social.friends.filter(x => x !== uid);
+  toast('Friend removed'); showPage('friends', true);
+}
+
+// ---- challenges
+async function sendChallenge(d) {
+  const gen = await generate(d.level);
+  const payload = { diff: d.level, puzzle: gen.puzzle, solution: gen.solution, cage: gen.cage || null, sums: gen.sums || null, quads: gen.quads || null,
+    arrows: gen.arrows || null, lines: gen.lines || null, lineType: gen.lineType || null };
+  const id = user.uid + '_' + Date.now().toString(36);
+  const c = { from: user.uid, fromName: user.name || '', to: d.to, toName: socialName(d.to), level: d.level, levelName: DIFFS[d.level].name,
+    skin: d.skin, font: d.font, puzzle: JSON.stringify(payload), status: 'pending', results: {}, createdAt: Date.now() };
+  await FB.setDoc(FB.doc(db, 'challenges', id), c);
+  social.challenges.unshift(Object.assign({ id }, c));
+  return Object.assign({ id }, c);
+}
+function playChallenge(c) {
+  askThen(() => {
+    const P = JSON.parse(c.puzzle);
+    S = { diff: P.diff, puzzle: P.puzzle, solution: P.solution, cage: P.cage, sums: P.sums, quads: P.quads, arrows: P.arrows, lines: P.lines, lineType: P.lineType,
+      values: P.puzzle.slice(), notes: new Array(81).fill(0), mistakes: 0, hints: 0, elapsed: 0, done: false, history: [],
+      chal: { id: c.id, skin: c.skin, font: c.font, vs: otherOf(c).name } };
+    sel = -1; paused = false; notesMode = false;
+    persist(); closePanel(); $('#newSheet').hidden = true; $('#winSheet').hidden = true;
+    applyAppearance(); setupCages(); render(); updateTimer();
+    toast(`Challenge vs ${S.chal.vs}: fastest correct finish wins. Hints are off.`, 4500);
+  });
+}
+async function flushResults() {             // send finished challenge times (kept locally until online)
+  if (!FB || !user || !pendingResults.length) return;
+  for (const r of pendingResults.slice()) {
+    try {
+      const ref = FB.doc(db, 'challenges', r.id);
+      await FB.updateDoc(ref, { ['results.' + user.uid]: { t: r.t, m: r.m, at: Date.now() } });
+      const snap = await FB.getDoc(ref), c = snap.data();
+      const res = c.results || {}, a = res[c.from], b = res[c.to];
+      if (a && b && c.status !== 'done') await FB.updateDoc(ref, { status: 'done', winner: a.t <= b.t ? c.from : c.to });
+      pendingResults = pendingResults.filter(x => x.id !== r.id); persist();
+    } catch (e) { console.warn('result', e); }
+  }
+}
+
+// ---- notifications switch (per device)
+async function setNotifications(on) {
+  const msg = $('#notifMsg');
+  if (!on) {
+    lsSet(NOTIFY_KEY, false);
+    try { if (FB && user && fcmToken) { await FB.setDoc(FB.doc(db, 'tokens', user.uid), { list: FB.arrayRemove(fcmToken) }, { merge: true }); await FB.deleteToken(FB.getMessaging()); fcmToken = ''; } } catch (e) {}
+    buildNotifications(); return;
+  }
+  if (!('Notification' in window)) { msg.textContent = 'This browser doesn’t support notifications. On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then turn this on from the installed app.'; return; }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { lsSet(NOTIFY_KEY, false); buildNotifications(); $('#notifMsg').textContent = 'Notifications are blocked for this app. Allow them in your phone or browser settings, then try again.'; return; }
+  lsSet(NOTIFY_KEY, true);
+  await registerPush();
+  buildNotifications();
+  toast('Notifications are on');
+}
+let fcmToken = '';
+async function registerPush() {             // real push only works once the Cloud Functions are deployed (see README)
+  const cfg = window.SUDOKU_FIREBASE_CONFIG || {};
+  if (!FB || !user || !notifyOn() || !cfg.vapidKey || /^PASTE/.test(cfg.vapidKey)) return;
+  try {
+    if (!(await FB.messagingSupported())) return;
+    const reg = await navigator.serviceWorker.ready;
+    fcmToken = await FB.getToken(FB.getMessaging(), { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
+    if (fcmToken) await FB.setDoc(FB.doc(db, 'tokens', user.uid), { list: FB.arrayUnion(fcmToken) }, { merge: true });
+  } catch (e) { console.warn('push', e); }
+}
+function buildNotifications() {
+  const on = notifyOn(), el = $('#notifBody');
+  const denied = 'Notification' in window && Notification.permission === 'denied';
+  el.innerHTML = `<button class="auto-row${on ? ' on' : ''}" id="notifRow"><span><b>Enable notifications</b><small>Friend requests, challenges and challenge results</small></span><span class="sw"></span></button>
+    <div class="err" id="notifMsg">${denied ? 'Notifications are blocked for this app. Allow them in your phone or browser settings, then try again.' : ''}</div>
+    <p class="note">You decide: with this off, you still see a dot on the settings button and a message in the app when something new arrives.</p>
+    <p class="note">On iPhone and iPad, notifications only work after adding the app to your Home Screen (Safari → Share → Add to Home Screen).</p>
+    ${user ? '' : '<p class="note">Log in to receive friend requests and challenges.</p>'}`;
+  $('#notifRow').addEventListener('click', () => setNotifications(!on));
+}
+
+// ---- Friends pages
+const av = name => `<div class="av sm">${esc((name || '?')[0].toUpperCase())}</div>`;
+function buildFriends() {
+  const el = $('#friendsBody');
+  if (!cloudReady()) { el.innerHTML = '<p class="note">Friends need online accounts, which aren’t switched on in this copy of the app yet.</p>'; return; }
+  if (!user) {
+    el.innerHTML = `<div class="prof"><div class="av">?</div><div class="pi"><b>Log in to play with friends</b><small>Add friends, compare progress and send challenges</small></div>
+      <div class="pa"><button class="btn pri" data-tab="signup">Sign up</button><button class="btn" data-tab="login">Log in</button></div></div>`;
+    el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { acctTab = b.dataset.tab; showPage('account'); }));
+    return;
+  }
+  const me = user.uid;
+  let h = notifyOn() ? '' : `<button class="nudge" id="goNotif">🔔 Turn on notifications to hear about requests and challenges</button>`;
+  h += `<h3>Add a friend</h3><form class="addf" id="addF"><input id="addIn" placeholder="Username or email" autocapitalize="off" autocomplete="off"><button class="btn pri" type="submit">Send</button></form><div class="err" id="addMsg"></div>`;
+  if (social.incoming.length) h += '<h3>Friend requests</h3>' + social.incoming.map(r => `<div class="fr">${av(r.fromName)}<div class="fi"><b>${esc(r.fromName)}</b><small>wants to be your friend</small></div><button class="btn pri sm" data-acc="${r.id}">Accept</button><button class="btn sm" data-dec="${r.id}">Decline</button></div>`).join('');
+  const ch = social.challenges.filter(c => !(c.status === 'declined' && c.to === me));
+  if (ch.length) {
+    h += '<h3>Challenges</h3>' + ch.map(c => {
+      const o = otherOf(c), mine = (c.results || {})[me], theirs = (c.results || {})[o.uid];
+      const meta = `${esc(c.levelName)} · ${esc((SKINS[c.skin] || {}).name || 'Theme')} · ${esc(c.font === 'auto' ? 'Theme font' : (FONTS[c.font] || {}).name || '')}`;
+      let state = '', btns = '';
+      if (c.status === 'pending' && c.to === me) { state = `${esc(c.fromName)} challenges you`; btns = `<button class="btn pri sm" data-cacc="${c.id}">Accept</button><button class="btn sm" data-cdec="${c.id}">Decline</button>`; }
+      else if (c.status === 'pending') { state = `Waiting for ${esc(o.name)} to accept`; btns = (mine ? '' : `<button class="btn sm" data-play="${c.id}">Play now</button>`) + `<button class="bin" data-cdel="${c.id}" aria-label="Cancel challenge">${BIN}</button>`; }
+      else if (c.status === 'declined') { state = `${esc(o.name)} declined`; btns = `<button class="bin" data-cdel="${c.id}" aria-label="Remove">${BIN}</button>`; }
+      else if (c.status === 'done') { const won = c.winner === me; state = `${won ? '🏆 You won' : esc(o.name) + ' won'} · You ${mine ? fmt(mine.t) : '–'} vs ${theirs ? fmt(theirs.t) : '–'}`; }
+      else if (!mine) { state = `vs ${esc(o.name)} · ready to play`; btns = `<button class="btn pri sm" data-play="${c.id}">Play</button>`; }
+      else { state = `You finished in ${fmt(mine.t)} · waiting for ${esc(o.name)}`; }
+      return `<div class="fr ch">${av(o.name)}<div class="fi"><b>${state}</b><small>${meta}</small></div>${btns}</div>`;
+    }).join('');
+  }
+  h += '<h3>Friends</h3>' + (social.friends.length ? social.friends.map(uid => {
+    const p = social.profiles[uid], name = socialName(uid), won = p && p.summary ? Object.values(p.summary).reduce((a, s) => a + (s.won || 0), 0) : null;
+    return `<div class="fr">${av(name)}<button class="fi" data-cmp="${uid}"><b>${esc(name)}</b><small>${won == null ? 'Waiting for them to add you back' : won + ' games won · tap to compare'}</small></button><button class="btn sm" data-chal="${uid}">Challenge</button><button class="bin" data-rm="${uid}" aria-label="Remove friend">${BIN}</button></div>`;
+  }).join('') : '<p class="note">No friends yet. Add someone by their username or email above.</p>');
+  if (social.outgoing.length) h += '<h3>Sent requests</h3>' + social.outgoing.map(r => `<div class="fr">${av(r.toName)}<div class="fi"><b>${esc(r.toName)}</b><small>Request pending</small></div><button class="btn sm" data-cancel="${r.id}">Cancel</button></div>`).join('');
+  el.innerHTML = h + (social.loaded ? '' : '<p class="note center">Loading…</p>');
+  const busy = (b, f) => async () => { b.disabled = true; try { await f(); } catch (e) { toast(e.message || 'Something went wrong'); } b.disabled = false; };
+  const on = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', busy(b, () => f(b))));
+  if ($('#goNotif')) $('#goNotif').addEventListener('click', () => showPage('notifications'));
+  $('#addF').addEventListener('submit', async e => {
+    e.preventDefault(); const m = $('#addMsg');
+    if (!navigator.onLine) { m.textContent = 'You’re offline. Connect to add friends.'; return; }
+    try { const ok = await sendFriendRequest($('#addIn').value); m.textContent = ok; m.classList.add('ok'); $('#addIn').value = ''; await refreshSocial(true); $('#addMsg').textContent = ok; $('#addMsg').classList.add('ok'); }
+    catch (ex) { m.classList.remove('ok'); m.textContent = ex.message || 'Something went wrong.'; }
+  });
+  on('[data-acc]', b => acceptRequest(social.incoming.find(r => r.id === b.dataset.acc)));
+  on('[data-dec]', async b => { await FB.deleteDoc(FB.doc(db, 'friendRequests', b.dataset.dec)); await refreshSocial(true); });
+  on('[data-cancel]', async b => { await FB.deleteDoc(FB.doc(db, 'friendRequests', b.dataset.cancel)); await refreshSocial(true); });
+  on('[data-cacc]', async b => { const c = social.challenges.find(x => x.id === b.dataset.cacc); await FB.updateDoc(FB.doc(db, 'challenges', c.id), { status: 'accepted' }); c.status = 'accepted'; playChallenge(c); });
+  on('[data-cdec]', async b => { await FB.updateDoc(FB.doc(db, 'challenges', b.dataset.cdec), { status: 'declined' }); await refreshSocial(true); });
+  on('[data-cdel]', async b => { await FB.deleteDoc(FB.doc(db, 'challenges', b.dataset.cdel)); social.challenges = social.challenges.filter(x => x.id !== b.dataset.cdel); buildFriends(); });
+  on('[data-play]', async b => playChallenge(social.challenges.find(x => x.id === b.dataset.play)));
+  el.querySelectorAll('[data-cmp]').forEach(b => b.addEventListener('click', () => { friendSel = b.dataset.cmp; showPage('friend'); }));
+  el.querySelectorAll('[data-chal]').forEach(b => b.addEventListener('click', () => { chalDraft = { to: b.dataset.chal, level: 'easy', skin: curSkin(), font: 'auto' }; showPage('challenge'); }));
+  el.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => armDelete(b, 'Remove?', () => removeFriend(b.dataset.rm).catch(e => toast('Could not remove: ' + e.message)))));
+}
+function buildFriend() {
+  const uid = friendSel, p = social.profiles[uid], name = socialName(uid), el = $('#friendBody');
+  if (!p) { el.innerHTML = `<div class="prof">${av(name)}<div class="pi"><b>${esc(name)}</b><small>Their progress appears once they’ve added you back.</small></div></div>`; return; }
+  const myWon = hist.length, theirWon = Object.values(p.summary || {}).reduce((a, s) => a + (s.won || 0), 0);
+  const done = social.challenges.filter(c => c.status === 'done' && (c.from === uid || c.to === uid));
+  const w = done.filter(c => c.winner === user.uid).length, l = done.length - w;
+  let rows = `<div class="lv hd vs"><span>Level</span><span>You</span><span>${esc(name)}</span></div>`;
+  let myLead = 0, theirLead = 0;
+  for (const [k, d] of Object.entries(DIFFS)) {
+    const a = (stats[k] || {}).best, b = (p.summary && p.summary[k] || {}).best;
+    const win = a != null && (b == null || a < b) ? 'a' : b != null && (a == null || b < a) ? 'b' : '';
+    if (win === 'a') myLead++; if (win === 'b') theirLead++;
+    rows += `<div class="lv vs"><span>${d.name}</span><span class="${win === 'a' ? 'lead' : ''}">${a != null ? fmt(a) : '–'}</span><span class="${win === 'b' ? 'lead' : ''}">${b != null ? fmt(b) : '–'}</span></div>`;
+  }
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+  let bars = '', max = 1; const per = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); const a = hist.filter(h => dayKey(h.d) === k).length, b = (p.recent || []).filter(h => dayKey(h.d) === k).length; per.push([d, a, b]); max = Math.max(max, a, b); }
+  for (const [d, a, b] of per) bars += `<div><span class="pair"><i class="${a ? '' : 'z'}" style="height:${a ? Math.max(8, a / max * 100) : 2}%"></i><i class="o ${b ? '' : 'z'}" style="height:${b ? Math.max(8, b / max * 100) : 2}%"></i></span><small>${d.getDate()}</small></div>`;
+  el.innerHTML = `<div class="vs-head"><div>${av(user.name)}<b>You</b></div><span>vs</span><div>${av(name)}<b>${esc(name)}</b></div></div>
+    <div class="tiles"><div class="tile"><b>${myWon} : ${theirWon}</b><small>Games won</small></div><div class="tile"><b>${w} : ${l}</b><small>Challenges</small></div></div>
+    <h3>Who is faster, level by level</h3><p class="note" style="margin-top:-4px">Best times. The faster one is highlighted. You lead on ${myLead}, ${esc(name)} on ${theirLead}.</p>${rows}
+    <h3>Games won, last 14 days</h3><div class="bars">${bars}</div><div class="legend"><span><i></i>You</span><span><i class="o"></i>${esc(name)}</span></div>
+    <button class="primary" style="width:100%;margin-top:18px" id="fChal">Challenge ${esc(name)}</button>`;
+  $('#fChal').addEventListener('click', () => { chalDraft = { to: uid, level: 'easy', skin: curSkin(), font: 'auto' }; showPage('challenge'); });
+}
+function buildChallenge() {
+  const d = chalDraft, el = $('#chalBody'), name = socialName(d.to);
+  const chip = (attr, val, label, on, style = '') => `<button class="chip2${on ? ' on' : ''}" data-${attr}="${val}" style="${style}">${label}</button>`;
+  el.innerHTML = `<div class="prof">${av(name)}<div class="pi"><b>Challenge ${esc(name)}</b><small class="wrap">You both get the same puzzle. Fastest correct finish wins. Hints are off.</small></div></div>
+    <h3>Level</h3><div class="chips">${Object.entries(DIFFS).filter(([k]) => isUnlocked(k)).map(([k, v]) => chip('lv', k, v.name, d.level === k)).join('')}</div>
+    <h3>Theme</h3><div class="chips">${Object.entries(SKINS).map(([k, v]) => chip('sk', k, v.name, d.skin === k)).join('')}</div>
+    <h3>Font</h3><div class="chips">${chip('ft', 'auto', 'Theme default', d.font === 'auto')}${Object.entries(FONTS).map(([k, v]) => chip('ft', k, v.name, d.font === k, `font-family:${v.css.replace(/"/g, "'")}`)).join('')}</div>
+    <div class="err" id="chalMsg"></div>
+    <button class="primary" style="width:100%" id="chalSend">Send challenge</button>`;
+  el.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => { d.level = b.dataset.lv; buildChallenge(); }));
+  el.querySelectorAll('[data-sk]').forEach(b => b.addEventListener('click', () => { d.skin = b.dataset.sk; buildChallenge(); }));
+  el.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => { d.font = b.dataset.ft; buildChallenge(); }));
+  $('#chalSend').addEventListener('click', async e => {
+    if (!navigator.onLine) { $('#chalMsg').textContent = 'You’re offline. Connect to send a challenge.'; return; }
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Preparing the puzzle…';
+    try {
+      const c = await sendChallenge(d);
+      $('#chalBody').innerHTML = `<div class="empty"><p class="note center"><b>Challenge sent to ${esc(name)}!</b><br>You can play your turn now or later from Friends. The result appears when you’ve both finished.</p></div>
+        <button class="primary" style="width:100%" id="chalPlay">Play my turn now</button><button class="ghost" id="chalLater">Later</button>`;
+      $('#chalPlay').addEventListener('click', () => playChallenge(c));
+      $('#chalLater').addEventListener('click', () => showPage('friends', true));
+    } catch (ex) { $('#chalMsg').textContent = 'Could not send the challenge. Please try again.'; b.disabled = false; b.textContent = 'Send challenge'; }
+  });
+}
+
+// ---------- progress board ----------
+function buildProgress() {
+  const won = hist.length, played = Object.values(stats).reduce((a, s) => a + (s.played || 0), 0);
+  const total = hist.reduce((a, h) => a + (h.t || 0), 0);
+  const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+  const days = new Set(hist.map(h => dayKey(h.d)));
+  let streak = 0; const d0 = new Date(); d0.setHours(12, 0, 0, 0);
+  if (!days.has(dayKey(d0))) d0.setDate(d0.getDate() - 1);
+  while (days.has(dayKey(d0))) { streak++; d0.setDate(d0.getDate() - 1); }
+  const hours = total >= 3600 ? Math.floor(total / 3600) + ' h ' + Math.floor(total / 60) % 60 + ' m' : Math.floor(total / 60) + ' min';
+  let bars = '', max = 1; const per = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const n = hist.filter(h => dayKey(h.d) === dayKey(d)).length; per.push([d, n]); max = Math.max(max, n); }
+  for (const [d, n] of per) bars += `<div><i class="${n ? '' : 'z'}" style="height:${n ? Math.max(8, n / max * 100) : 2}%"></i><small>${d.getDate()}</small></div>`;
+  let rows = '<div class="lv hd"><span>Level</span><span>Won</span><span>Best</span><span>Average</span></div>';
+  for (const [k, d] of Object.entries(DIFFS)) {
+    const st = stats[k] || {}, mine = hist.filter(h => h.k === k), avg = mine.length ? mine.reduce((a, h) => a + h.t, 0) / mine.length : null;
+    const open = isUnlocked(k);
+    rows += `<div class="lv${open ? '' : ' lock'}"><span>${open ? '' : '🔒 '}${d.name}</span><span>${st.won || 0}/${st.played || 0}</span><span>${st.best != null ? fmt(st.best) : '–'}</span><span>${avg != null ? fmt(avg) : '–'}</span></div>`;
+  }
+  const recent = hist.slice(-8).reverse().map(h => `<div class="rec"><span>${esc((DIFFS[h.k] || {}).name || h.k)} <small>· ${new Date(h.d).toLocaleDateString([], { day: 'numeric', month: 'short' })}</small></span><b>${fmt(h.t)}</b></div>`).join('')
+    || '<p class="note">Your finished games will appear here.</p>';
+  $('#progBody').innerHTML = `<div class="tiles">
+      <div class="tile"><b>${won}</b><small>Games won</small></div>
+      <div class="tile"><b>${played ? Math.round(won / played * 100) : 0}%</b><small>Win rate</small></div>
+      <div class="tile"><b>${streak}</b><small>Day streak</small></div>
+      <div class="tile"><b>${hours}</b><small>Time solving</small></div></div>
+    <h3>Games won, last 14 days</h3><div class="bars">${bars}</div>
+    <h3>Best times by level</h3>${rows}
+    <h3>Recent games</h3>${recent}`;
 }
 
 // ---------- timer ----------
@@ -1242,18 +2097,29 @@ setInterval(() => {
   }
   last = now;
 }, 1000);
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) persist(); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { persist(); pushCloud(true); } });
 window.addEventListener('pagehide', persist);
-darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) openSettings(); });
-$('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); openSettings(); });
+darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) buildAppearance(); });
+$('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
 
 // ---------- controls ----------
 $('#newBtn').addEventListener('click', openNew);
 $('#cancelNew').addEventListener('click', () => { $('#newSheet').hidden = true; });
 $('#newSheet').addEventListener('click', e => { if (e.target.id === 'newSheet' && S) $('#newSheet').hidden = true; });
-$('#setBtn').addEventListener('click', openSettings);
-$('#setDone').addEventListener('click', () => { $('#setSheet').hidden = true; });
-$('#setSheet').addEventListener('click', e => { if (e.target.id === 'setSheet') $('#setSheet').hidden = true; });
+$('#setBtn').addEventListener('click', () => openPanel('home'));
+$('#newSettings').addEventListener('click', () => openPanel('home'));
+$('#newSaved').addEventListener('click', () => openPanel('saved'));
+$('#askSave').addEventListener('click', () => { $('#saveAsk').hidden = true; saveCurrent(); const f = askAction; askAction = null; f && f(); toast('Saved. Find it in Settings → Saved games.', 2600); });
+$('#askDiscard').addEventListener('click', () => { $('#saveAsk').hidden = true; const f = askAction; askAction = null; f && f(); });
+$('#askCancel').addEventListener('click', () => { $('#saveAsk').hidden = true; askAction = null; });
+$('#setDone').addEventListener('click', closePanel);
+$('#setSheet').addEventListener('click', e => { if (e.target.id === 'setSheet') closePanel(); });
+$('#pBack').addEventListener('click', () => showPage(pageStack.pop() || 'home', true));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.go)));
+$('#instantRow').addEventListener('click', () => { settings.instant = !settings.instant; persist(); pushCloud(); render(); buildGameplay(); });
+$('#wGuest').addEventListener('click', () => { $('#welcome').hidden = true; });
+$('#wSignup').addEventListener('click', () => { $('#welcome').hidden = true; acctTab = 'signup'; openPanel('account'); });
+$('#wLogin').addEventListener('click', () => { $('#welcome').hidden = true; acctTab = 'login'; openPanel('account'); });
 $('#winNew').addEventListener('click', openNew);
 $('#winClose').addEventListener('click', () => { $('#winSheet').hidden = true; });
 $('#undoBtn').addEventListener('click', undo);
@@ -1264,7 +2130,7 @@ $('#pauseBtn').addEventListener('click', () => { if (!S || S.done) return; pause
 $('#resumeBtn').addEventListener('click', () => { paused = false; render(); });
 
 document.addEventListener('keydown', e => {
-  if (!S) return;
+  if (!S || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !$('#setSheet').hidden) return;
   const k = e.key;
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
   if (k >= '1' && k <= '9') input(+k);
@@ -1286,9 +2152,16 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- start ----------
+let openFriendsOnLoad = /[?&]open=friends/.test(location.search);
+if (openFriendsOnLoad) history.replaceState(null, '', location.pathname);
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data && e.data.type === 'open-friends') openPanel('friends'); });
+initCloud();
 applyAppearance();
 if (S && S.puzzle && S.solution && DIFFS[S.diff]) { setupCages(); render(); if (S.done) openNew(); }
 else { S = null; openNew(); }
+if (openFriendsOnLoad && !cloudReady()) openFriendsOnLoad = false;
+updateBadges();
+if (cloudReady() && !user && !lsGet('sudoku-pwa-welcomed')) { lsSet('sudoku-pwa-welcomed', true); $('#welcome').hidden = false; }
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

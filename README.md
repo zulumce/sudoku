@@ -1,6 +1,6 @@
 # Sudoku PWA
 
-An offline Sudoku game you can install. It has no dependencies and no build step.
+An offline Sudoku game you can install. There is no build step: upload the files as they are. Online accounts use Firebase, which is bundled in firebase.js.
 
 ## Features
 - Ten levels: Easy, Medium, Hard, Expert, Master, Killer, Quadruples, Arrow, Sandwich, X-Sums. Quadruples, Arrow, Sandwich and X-Sums unlock together after 5 Killer wins. Easy and Medium are open at first. Winning 3 games on a level unlocks the next one. When the page runs inside another page (for example the claude.ai preview), every level is unlocked for testing. Puzzles are generated on the device and each has exactly one solution. Difficulty is set by how much guessing a solver needs, not only by the number of clues. Master keeps searching (for up to about 1.5 s) for the hardest puzzle it can find.
@@ -41,3 +41,66 @@ After you change any file, bump `VERSION` in `sw.js` (for example to `sudoku-v2`
 
 ## Local testing
 Run `python3 -m http.server 8000` in this folder, then open http://localhost:8000.
+
+## Settings panel
+Tap the gear (top right) to open Settings:
+- **Account:** sign up (username, email and password), log in, play as guest, sync now, log out and reset a forgotten password.
+- **Appearance:** themes, the "Match phone" switch and fonts.
+- **Gameplay:** "Show mistakes instantly". ON: wrong numbers turn red and are counted. OFF: nothing is marked until the board is full, then wrong numbers are highlighted.
+- **Friends:** add friends by username or email. They accept or decline your request. Tap a friend to compare: games won, your challenge record, who has the best time on each level, and wins over the last 14 days. **Challenge** a friend: you choose the level, theme and font, and you both get the exact same puzzle. The fastest correct finish wins, and hints are off. Your friend can accept or decline.
+- **Notifications:** each player decides on their own device. With notifications off, a red dot on the settings button and an in-app message show new requests and challenges.
+- **Saved games:** puzzles you left unfinished. When you start a new game before finishing the current one, the app asks: *Save for later*, *Don't save* or *Cancel*. Saved games show a mini board, the level, the date, the time played and how much is filled in. Tap one to continue it, use the bin to delete one (tap twice to confirm), or *Delete all* at the top. Up to 30 are kept, and they sync with your account.
+- **Progress:** games won, win rate, day streak, time spent solving, wins over the last 14 days, best and average time per level, and recent games.
+- **Help:** how to play every variant, with examples, plus the contact email hanan.zulum@gmail.com.
+- **About:** credits (made by Hanan Zulum) and a short history of sudoku.
+
+## Turning on online accounts (Firebase), one time, about 10 minutes
+Until this is done, the game works fully, but only as a guest.
+
+1. Go to https://console.firebase.google.com, click **Create a project**, give it a name (e.g. `sudoku`) and finish. Google Analytics is not needed.
+2. **Authentication:** Build → Authentication → Get started → Sign-in method → **Email/Password** → Enable → Save.
+3. **Database:** Build → Firestore Database → Create database → pick a location (e.g. `eur3 (europe-west)`) → **Start in production mode** → Create.
+4. **Security rules:** in Firestore → **Rules**, replace everything with the contents of **firebase/firestore.rules** from this zip and click **Publish**. (The short version below covers only accounts; the file also covers friends and challenges.)
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /players/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     }
+   }
+   ```
+5. **Web app config:** Project settings (gear icon) → General → Your apps → click the **</>** (Web) icon → give it a name → Register app. Copy the values from the `firebaseConfig` it shows into **firebase-config.js**, replacing the `PASTE_…` placeholders.
+6. **Allow your site:** Authentication → Settings → **Authorized domains** → Add domain → `YOUR-USERNAME.github.io`.
+7. Upload the edited **firebase-config.js** to GitHub. The app picks it up the next time it is opened while online.
+
+Notes:
+- The Firebase `apiKey` is not a secret. It is meant to be in web apps; the security rules above are what protect the data.
+- The Firebase code is bundled in **firebase.js** (Firebase JS SDK 13.5, Apache-2.0 license), so the app does not need any outside CDN.
+- Progress is saved on the device first and synced when online: after each finished game, when settings change, and when the app is closed. When two devices disagree, wins and best times are combined, and the most recently used device's game in progress and settings are kept.
+
+## Friends, challenges and notifications
+These need online accounts (see above). Two levels of notifications:
+
+**1. In-app (works as soon as accounts are set up, free).** The app checks for news while it's open: a red dot appears on the gear button, a message pops up, and, if the player turned notifications on, a phone notification appears while the app is open in the background.
+
+**2. Real push (optional), delivered even when the app is closed.**
+1. In the Firebase console, upgrade the project to the **Blaze** plan (Usage and billing). You add a card, but a small app stays inside the free quota, so normally it costs €0. You can set a budget alert of €1 to be safe.
+2. Project settings → **Cloud Messaging** → Web Push certificates → **Generate key pair**. Copy the key into `vapidKey` in **firebase-config.js** and upload that file to GitHub.
+3. Install Node.js (version 20 or newer) on your computer. Then, inside the **firebase** folder from this zip, run:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   firebase use YOUR-PROJECT-ID
+   cd functions && npm install && cd ..
+   firebase deploy --only functions,firestore:rules
+   ```
+   (`firebase use` saves your project ID; you can also put it in `.firebaserc` instead of PASTE_PROJECT_ID.)
+4. In `functions/index.js`, the region must match your Firestore location: `europe-west1` for `eur3` / Europe (the default), or `us-central1` for `nam5` / US.
+
+The **firebase** folder is only for this setup. Don't upload it to GitHub Pages.
+
+**Security rules:** the file `firebase/firestore.rules` replaces the short rules from the accounts section above, because friends and challenges need more rules. Either deploy it with the command above, or paste its contents into Firestore → Rules and click Publish.
+
+**iPhone and iPad:** notifications only work when the app has been added to the Home Screen (iOS 16.4 or newer).
