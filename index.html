@@ -412,8 +412,6 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     <p>Pick a difficulty. Every puzzle has exactly one solution.</p>
     <div class="diffs" id="diffList"></div>
     <button class="ghost" id="cancelNew">Cancel</button>
-    <button class="ghost" id="newSaved" hidden>Saved games</button>
-    <button class="ghost" id="newSettings">Settings &amp; account</button>
   </div>
 </div>
 
@@ -1472,8 +1470,6 @@ function openNew() {
     list.append(b);
   }
   $('#cancelNew').hidden = !S;
-  $('#newSaved').hidden = !saved.length;
-  $('#newSaved').textContent = `Saved games (${saved.length})`;
   $('#newSheet').hidden = false;
 }
 
@@ -1504,12 +1500,15 @@ function showPage(page, isBack) {
   if (page === 'friend') buildFriend();
   if (page === 'challenge') buildChallenge();
   if (page === 'notifications') buildNotifications();
+  queueMicrotask(() => syncBack());           // keep the phone's back gesture in step with the settings pages
 }
 function buildGameplay() { $('#instantRow').classList.toggle('on', !!settings.instant); }
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function buildProfileCard() {
   const el = $('#profCard');
-  if (user) {
+  if (!user && pendingVerify) {
+    el.innerHTML = `<div class="av">✉</div><div class="pi"><b>Confirm your email</b><small>Open the link we sent to ${esc(pendingVerify.email)}</small></div><div class="pa"><button class="btn pri" data-acct="1">Continue</button></div>`;
+  } else if (user) {
     el.innerHTML = `<div class="av">${esc((user.name || user.email || '?')[0].toUpperCase())}</div><div class="pi"><b>${esc(user.name || 'Player')}</b><small>${esc(user.email)}</small><small>${syncNote()}</small></div><div class="pa"><button class="btn" data-acct="1">Account</button></div>`;
   } else {
     el.innerHTML = `<div class="av">?</div><div class="pi"><b>Guest</b><small>${cloudReady() ? 'Sign up to keep your progress on every device' : 'Progress is saved on this device'}</small></div>${cloudReady() ? '<div class="pa"><button class="btn pri" data-tab="signup">Sign up</button><button class="btn" data-tab="login">Log in</button></div>' : ''}`;
@@ -1524,8 +1523,47 @@ function syncNote() {
   return lastSync ? 'Synced ' + new Date(lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Synced';
 }
 
+// ---------- email confirmation ----------
+const CARRY_KEY = 'sudoku-pwa-carry';            // uid of a new account that should take over the guest's progress once confirmed
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+async function sendVerify(u) {                   // Firebase's own "confirm your email" message, with a button back to the game
+  const key = window.SUDOKU_FIREBASE_CONFIG.apiKey, idToken = await u.getIdToken();
+  const send = body => fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + key,
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let r = await send({ requestType: 'VERIFY_EMAIL', idToken, continueUrl: location.origin + location.pathname });
+  if (!r.ok) {
+    const m = ((await r.json().catch(() => ({}))).error || {}).message || '';
+    if (/TOO_MANY/.test(m)) throw { code: 'auth/too-many-requests' };
+    r = await send({ requestType: 'VERIFY_EMAIL', idToken });          // e.g. the game's address isn't an authorized domain
+    if (!r.ok) throw { code: 'verify-failed' };
+  }
+}
+async function checkVerified(quiet) {
+  const u = pendingVerify; if (!u || !navigator.onLine) return false;
+  try { await u.reload(); } catch (e) { return false; }
+  if (!u.emailVerified) return false;
+  await u.getIdToken(true);                      // a fresh token tells the database the email is confirmed
+  if (!quiet) toast('Email confirmed. Welcome!');
+  await onAuth(u);
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pendingVerify) checkVerified(); });
+// Does the part after @ exist and accept email? Asks Google's public DNS for the domain only, never the full address.
+async function emailDomainOk(email) {
+  const d = email.split('@').pop().toLowerCase();
+  const ask = async type => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
+    try { return await (await fetch(`https://dns.google/resolve?name=${encodeURIComponent(d)}&type=${type}`, { signal: c.signal })).json(); } finally { clearTimeout(t); } };
+  try {
+    const mx = await ask('MX');
+    if (mx.Status === 3) return false;                                   // the domain doesn't exist
+    if (mx.Status === 0 && (mx.Answer || []).some(a => a.type === 15)) return true;
+    const a = await ask('A');
+    return !(a.Status === 3 || (a.Status === 0 && !(a.Answer || []).length));
+  } catch (e) { return true; }                                          // can't check right now: the confirmation email still decides
+}
+
 // ---------- online accounts (Firebase) ----------
-let FB = null, auth = null, db = null, lastSync = 0, syncState = '', pendingSignup = false, pushTimer = 0, lookupsDone = false;
+let FB = null, auth = null, db = null, lastSync = 0, syncState = '', pendingVerify = null, verifyTimer = 0, pushTimer = 0, lookupsDone = false;
 const cloudReady = () => !!FB;
 function initCloud() {
   const cfg = window.SUDOKU_FIREBASE_CONFIG;
@@ -1545,10 +1583,19 @@ function switchProfile(next) {
   if (!S) openNew(); else $('#newSheet').hidden = true;
 }
 async function onAuth(u) {
+  if (!u || u.emailVerified) { pendingVerify = null; clearInterval(verifyTimer); }
+  if (u && !u.emailVerified) {         // signed in, but the email isn't confirmed yet: keep playing as a guest until it is
+    pendingVerify = u;
+    if (user) switchProfile(null);
+    social.friends = []; social.incoming = []; social.outgoing = []; social.challenges = []; startSocial();
+    clearInterval(verifyTimer); verifyTimer = setInterval(() => { if (!document.hidden) checkVerified(true); }, 6000);
+    refreshPanel(); if (!$('#setSheet').hidden && curPage !== 'account') showPage('account');
+    return;
+  }
   if (!u) { if (user) switchProfile(null); social.friends = []; social.incoming = []; social.outgoing = []; social.challenges = []; startSocial(); refreshPanel(); return; }
   const me = { uid: u.uid, email: u.email, name: u.displayName || (user && user.uid === u.uid ? user.name : '') };
-  if (pendingSignup) {                 // a guest just signed up: their current progress becomes the account's
-    pendingSignup = false;
+  if (lsGet(CARRY_KEY) === u.uid) {   // a guest just signed up and confirmed: their current progress becomes the account's
+    localStorage.removeItem(CARRY_KEY);
     persist(); const carry = snapshotData();
     user = me; lsSet(LAST_USER, user); lsSet(storeKey(), carry);
     await pushCloud(true);
@@ -1629,6 +1676,9 @@ const AUTH_ERRORS = {
   'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
   'auth/network-request-failed': 'No internet connection. Connect and try again.',
   'username-taken': 'That username is taken. Please choose another one.',
+  'bad-domain': 'That email address doesn’t exist. Please check it for typos.',
+  'verify-failed': 'We couldn’t send the confirmation email. Please try again in a moment.',
+  'auth/requires-recent-login': 'Please log out, log in again, and then try that once more.',
 };
 const authMsg = e => AUTH_ERRORS[e && e.code] || 'Something went wrong. Please try again.';
 function buildAccount() {
@@ -1636,6 +1686,24 @@ function buildAccount() {
   if (!cloudReady()) {
     el.innerHTML = `<div class="prof"><div class="av">?</div><div class="pi"><b>Playing as guest</b><small>Progress is saved on this device</small></div></div>
       <p class="note">Online accounts aren’t switched on in this copy of the app yet. The game works fully as a guest, and your progress is kept on this device.</p>`;
+    return;
+  }
+  if (!user && pendingVerify) {
+    const u = pendingVerify;
+    el.innerHTML = `<div class="prof"><div class="av">✉</div><div class="pi"><b>Confirm your email</b><small class="wrap">${esc(u.email)}</small></div></div>
+      <p class="note">We sent a link to <b>${esc(u.email)}</b>. Open it to confirm this email is really yours. Your account starts working as soon as you do. If you can’t find it, check your spam folder.</p>
+      <div class="err" id="vMsg"></div>
+      <button class="primary" style="width:100%" id="vDone">I’ve confirmed my email</button>
+      <div class="pa" style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="vResend">Send the email again</button><button class="btn" id="vOut">Log out</button></div>
+      <button class="del-all" id="vDel" style="width:100%;justify-content:center;margin-top:16px">Wrong email? Delete this sign-up</button>`;
+    const msg = (t, ok) => { $('#vMsg').textContent = t; $('#vMsg').classList.toggle('ok', !!ok); };
+    $('#vDone').addEventListener('click', async e => { e.target.disabled = true; if (!(await checkVerified())) { msg('Not confirmed yet. Open the link in the email first, then tap this button again.'); e.target.disabled = false; } });
+    $('#vResend').addEventListener('click', async e => { e.target.disabled = true; try { await sendVerify(u); msg('Sent again. Check your inbox and spam folder.', true); } catch (ex) { msg(authMsg(ex)); } e.target.disabled = false; });
+    $('#vOut').addEventListener('click', async () => { localStorage.removeItem(CARRY_KEY); await FB.signOut(auth); toast('Logged out'); });
+    $('#vDel').addEventListener('click', e => armDelete(e.currentTarget, 'Tap again to delete', async () => {
+      try { await u.delete(); localStorage.removeItem(CARRY_KEY); pendingVerify = null; acctTab = 'signup'; toast('Sign-up deleted. You can start again.'); buildAccount(); }
+      catch (ex) { msg(authMsg(ex)); }
+    }));
     return;
   }
   if (user) {
@@ -1673,24 +1741,25 @@ function buildAccount() {
     if (signup && !name) return err('Please choose a username.');
     if (signup && !/^[A-Za-z0-9_.\-]{3,20}$/.test(name)) return err('Usernames are 3–20 letters, numbers, dots, dashes or underscores.');
     if (!email || !pass) return err('Please fill in your email and password.');
+    if (!EMAIL_RE.test(email)) return err(AUTH_ERRORS['auth/invalid-email']);
     if (!navigator.onLine) return err(AUTH_ERRORS['auth/network-request-failed']);
     const btn = e.submitter || $('#aForm .primary'); btn.disabled = true; btn.textContent = 'Please wait…';
     try {
       if (signup) {
+        if (!(await emailDomainOk(email))) throw { code: 'bad-domain' };
         if ((await FB.getDoc(FB.doc(db, 'usernames', nameKey(name)))).exists()) throw { code: 'username-taken' };
-        pendingSignup = true;
         const cred = await FB.createUserWithEmailAndPassword(auth, email, pass);
+        lsSet(CARRY_KEY, cred.user.uid);
         await FB.updateProfile(cred.user, { displayName: name });
-        user = { uid: cred.user.uid, email, name }; lsSet(LAST_USER, user);
-        try { await FB.setDoc(FB.doc(db, 'usernames', nameKey(name)), { uid: user.uid, username: name }); await FB.setDoc(FB.doc(db, 'emails', nameKey(email)), { uid: user.uid, username: name }); } catch (e) {}
-        await pushCloud(true);
-        toast(`Welcome, ${name}!`);
+        try { await sendVerify(cred.user); } catch (e) { toast(authMsg(e), 3500); }
+        // the username and email are only claimed (and progress synced) after the email is confirmed
       } else {
         await FB.signInWithEmailAndPassword(auth, email, pass);
         toast('Logged in');
       }
-      showPage('home', true); pageStack = [];
-    } catch (ex) { pendingSignup = false; err(authMsg(ex)); btn.disabled = false; btn.textContent = signup ? 'Create account' : 'Log in'; }
+      if (pendingVerify || (auth.currentUser && !auth.currentUser.emailVerified)) { pendingVerify = auth.currentUser; showPage('account', true); }
+      else { showPage('home', true); pageStack = []; }
+    } catch (ex) { err(authMsg(ex)); btn.disabled = false; btn.textContent = signup ? 'Create account' : 'Log in'; }
   });
 }
 
@@ -2136,8 +2205,6 @@ $('#newBtn').addEventListener('click', openNew);
 $('#cancelNew').addEventListener('click', () => { $('#newSheet').hidden = true; });
 $('#newSheet').addEventListener('click', e => { if (e.target.id === 'newSheet' && S) $('#newSheet').hidden = true; });
 $('#setBtn').addEventListener('click', () => openPanel('home'));
-$('#newSettings').addEventListener('click', () => openPanel('home'));
-$('#newSaved').addEventListener('click', () => openPanel('saved'));
 $('#askSave').addEventListener('click', () => { $('#saveAsk').hidden = true; saveCurrent(); const f = askAction; askAction = null; f && f(); toast('Saved. Find it in Settings → Saved games.', 2600); });
 $('#askDiscard').addEventListener('click', () => { $('#saveAsk').hidden = true; const f = askAction; askAction = null; f && f(); });
 $('#askCancel').addEventListener('click', () => { $('#saveAsk').hidden = true; askAction = null; });
@@ -2195,6 +2262,36 @@ loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(init
   updateBadges(); refreshPanel();
   if (cloudReady() && !user && !lsGet('sudoku-pwa-welcomed') && $('#setSheet').hidden) { lsSet('sudoku-pwa-welcomed', true); $('#welcome').hidden = false; }
 });
+
+// ---------- phone back button / back swipe ----------
+// Every open sheet, the settings panel and every settings sub-page add one history step when the
+// player opens them (always from a tap), so "back" closes the top one instead of leaving the app.
+const BACK_LAYERS = [                       // checked in this order: the top-most layer first
+  ['#resetAsk', () => $('#resetNo').click()],
+  ['#saveAsk', () => $('#askCancel').click()],
+  ['#welcome', () => $('#wGuest').click()],
+  ['#winSheet', () => $('#winClose').click()],
+  ['#newSheet', () => $('#cancelNew').click()],
+  ['#setSheet', () => { if (pageStack.length) $('#pBack').click(); else closePanel(); }],
+];
+const layerOpen = sel => !$(sel).hidden && !(sel === '#newSheet' && $('#cancelNew').hidden);   // a sheet you can't cancel doesn't count
+const backSteps = () => BACK_LAYERS.reduce((n, [sel]) => n + (layerOpen(sel) ? (sel === '#setSheet' ? 1 + pageStack.length : 1) : 0), 0);
+let backDepth = 0, skipPop = false;
+function syncBack() {
+  const want = backSteps();
+  while (backDepth < want) { history.pushState({ sudokuLayer: backDepth + 1 }, ''); backDepth++; }
+  if (backDepth > want) { skipPop = true; history.go(want - backDepth); backDepth = want; }   // closed with a button: drop the extra steps
+}
+window.addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; return; }
+  backDepth = Math.max(0, backDepth - 1);
+  const l = BACK_LAYERS.find(([sel]) => layerOpen(sel));
+  if (l) l[1]();
+  syncBack();
+});
+const backObs = new MutationObserver(() => syncBack());
+BACK_LAYERS.forEach(([sel]) => backObs.observe($(sel), { attributes: true, attributeFilter: ['hidden'] }));
+syncBack();
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
