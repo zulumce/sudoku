@@ -9,7 +9,7 @@ window.SUDOKU_FIREBASE_CONFIG = {
   projectId: "sudoku-hanan",
   storageBucket: "sudoku-hanan.firebasestorage.app",
   messagingSenderId: "782008099083",
-  appId: "1:782008099083:web:22419bb01166d6b226820e"
+  appId: "1:782008099083:web:22419bb01166d6b226820e",
   // Optional, for push notifications while the app is closed: Project settings → Cloud Messaging → Web Push certificates → Key pair.
   vapidKey: "PASTE_VAPID_KEY"
 };
