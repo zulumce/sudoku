@@ -281,6 +281,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cell.wrong{background:var(--wrong-bg)}
 .cell.wrong .v{color:var(--wrong)}
 .cell.sel{background:var(--sel)}
+/* Arrow puzzles: numbers and notes sit above the arrows, with a soft outline in the cell's own colour */
+#board{isolation:isolate}
+.cell .v{position:relative;z-index:2}
+.cell .notes{z-index:2}
+.cell{--halo:var(--surface)}.cell.peer{--halo:var(--peer)}.cell.same{--halo:var(--same)}.cell.wrong{--halo:var(--wrong-bg)}.cell.sel{--halo:var(--sel)}
+#board.has-arrows .cell .v,#board.has-arrows .notes span{text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 6px var(--halo)}
+#board.has-arrows .cell .v svg.pl{filter:drop-shadow(0 0 2px var(--halo))}
+#board.has-arrows #arrowLayer{opacity:.6}
 .notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
   place-items:center;font-size:calc(clamp(8px,2.5vw,12px) * var(--nfs,1));color:var(--muted);line-height:1}
 .roman .cell .v,.roman .notes span,.roman #pad button{letter-spacing:-.03em;white-space:nowrap}
@@ -1144,9 +1152,18 @@ for (let v = 1; v <= 9; v++) {
 
 // ---------- arrows and outside clues ----------
 function drawExtras() {
+  drawArrows();
+  drawClues();
+}
+// Arrows are placed on the real middle of each square as drawn (inside its grid lines), so the circles
+// sit exactly around the numbers. Measured in "cells", so it scales with the board.
+function drawArrows() {
   const old = $('#arrowLayer'); if (old) old.remove();
+  boardEl.classList.toggle('has-arrows', !!(S && S.arrows));
   if (S && S.arrows) {
-    const x = i => C[i] + .5, y = i => R[i] + .5;
+    const u = boardEl.clientWidth / 9, measured = u > 0;
+    const x = i => measured ? (cells[i].el.offsetLeft + cells[i].el.clientLeft + cells[i].el.clientWidth / 2) / u : C[i] + .5;
+    const y = i => measured ? (cells[i].el.offsetTop + cells[i].el.clientTop + cells[i].el.clientHeight / 2) / u : R[i] + .5;
     let g = '';
     for (const a of S.arrows) {
       const pts = [a.c, ...a.path];
@@ -1160,6 +1177,10 @@ function drawExtras() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.id = 'arrowLayer'; svg.setAttribute('viewBox', '0 0 9 9'); svg.innerHTML = g; boardEl.append(svg);
   }
+}
+let arrowsW = 0;
+new ResizeObserver(() => { if (S && S.arrows && boardEl.clientWidth !== arrowsW) { arrowsW = boardEl.clientWidth; drawArrows(); } }).observe(boardEl);
+function drawClues() {
   const wrap = $('.board-wrap'), oldC = $('#clueLayer'); if (oldC) oldC.remove();
   wrap.classList.remove('clued', 'clued-all');
   if (S && S.lines) {
