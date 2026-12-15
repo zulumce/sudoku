@@ -290,7 +290,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 @keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 .pop .v{animation:pop .35s}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-.cover{position:absolute;inset:0;border-radius:10px;background:var(--surface);display:flex;flex-direction:column;
+.cover{position:absolute;inset:0;z-index:5;border-radius:10px;background:var(--surface);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:14px;color:var(--muted);font-weight:600;border:2px solid var(--line-strong);text-align:center;padding:20px}
 .primary{background:var(--accent);color:var(--on-accent);padding:12px 22px;border-radius:12px;font-weight:700;font-size:15px}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
@@ -352,7 +352,9 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 .skin .pv svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
 .skin .mini{position:relative;width:46px;height:46px;border-radius:7px;display:grid;place-items:center;font-size:24px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .skin .nm{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-weight:700;font-size:14px}
-.skin .nm small{font-weight:500;color:var(--muted);font-size:11px}
+.skin .nm small{font-weight:500;color:var(--muted);font-size:11px;text-align:right;margin-left:8px}
+.btn.danger{color:var(--wrong);border-color:var(--wrong);width:100%;margin-top:6px}
+.primary.danger{background:var(--wrong);color:#fff}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .font{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;background:var(--peer)}
 .font.on{border-color:var(--accent)}
@@ -499,6 +501,15 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
   </div>
 </div>
 
+<div class="overlay" id="resetAsk" hidden>
+  <div class="sheet">
+    <h2>Clear all stats and progress?</h2>
+    <p id="resetText"></p>
+    <button class="primary danger" id="resetYes">Yes, clear everything</button>
+    <button class="ghost" id="resetNo">Cancel</button>
+  </div>
+</div>
+
 <div class="overlay" id="saveAsk" hidden>
   <div class="sheet">
     <h2>Save this puzzle?</h2>
@@ -509,8 +520,6 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
   </div>
 </div>
 
-<script src="firebase-config.js"></script>
-<script src="firebase.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1079,7 +1088,7 @@ const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let user = lsGet(LAST_USER);                       // signed-in account {uid, email, name} or null for guest
 const storeKey = () => (user ? KEY + ':' + user.uid : KEY);
-let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], pendingResults = [], savedAt = 0;
+let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], pendingResults = [], savedAt = 0, resetAt = 0;
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 // skin 'auto' = Light or Night, following the phone's setting.
 const curSkin = () => (S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
@@ -1097,8 +1106,9 @@ function applyData(d) {
   saved = Array.isArray(d.saved) ? d.saved.filter(e => e && e.game && e.game.puzzle) : [];
   pendingResults = Array.isArray(d.pendingResults) ? d.pendingResults : [];
   savedAt = d.savedAt || 0;
+  resetAt = d.resetAt || 0;
 }
-const snapshotData = () => ({ game: S, stats, skin, font, settings, hist, saved, pendingResults, savedAt });
+const snapshotData = () => ({ game: S, stats, skin, font, settings, hist, saved, pendingResults, savedAt, resetAt });
 function persist() { savedAt = Date.now(); lsSet(storeKey(), snapshotData()); }
 applyData(lsGet(storeKey()));
 
@@ -1551,7 +1561,10 @@ async function onAuth(u) {
   if (openFriendsOnLoad) { openFriendsOnLoad = false; openPanel('friends'); }
 }
 function mergeData(local, remote) {
-  const out = Object.assign({}, local);
+  const lr = local.resetAt || 0, rr = remote.resetAt || 0;
+  if (rr > lr) local = Object.assign({}, local, { stats: {}, hist: (local.hist || []).filter(e => e.d > rr) });
+  if (lr > rr) remote = Object.assign({}, remote, { stats: {}, hist: (remote.hist || []).filter(e => e.d > lr) });
+  const out = Object.assign({}, local, { resetAt: Math.max(lr, rr) });
   const st = {}, keys = new Set([...Object.keys(local.stats || {}), ...Object.keys(remote.stats || {})]);
   for (const k of keys) {
     const a = (local.stats || {})[k] || {}, b = (remote.stats || {})[k] || {};
@@ -2083,8 +2096,24 @@ function buildProgress() {
       <div class="tile"><b>${hours}</b><small>Time solving</small></div></div>
     <h3>Games won, last 14 days</h3><div class="bars">${bars}</div>
     <h3>Best times by level</h3>${rows}
-    <h3>Recent games</h3>${recent}`;
+    <h3>Recent games</h3>${recent}
+    <h3>Start over</h3><p class="note" style="margin-top:-4px">Clear your games won, best times, history and day streak. Levels you unlocked will be locked again.</p>
+    <button class="btn danger" id="resetBtn">Clear stats and progress</button>`;
+  $('#resetBtn').addEventListener('click', () => {
+    $('#resetText').textContent = 'This deletes your games won, best times, history and day streak, and locks the levels you unlocked again. '
+      + (user ? 'It is also cleared from your account on every device. ' : '') + 'Your current game, saved games and settings are kept. This can’t be undone.';
+    $('#resetAsk').hidden = false;
+  });
 }
+function clearProgress() {
+  stats = {}; hist = []; resetAt = Date.now();
+  persist(); pushCloud(true);
+  $('#resetAsk').hidden = true;
+  buildProgress(); toast('Stats and progress cleared');
+}
+$('#resetYes').addEventListener('click', clearProgress);
+$('#resetNo').addEventListener('click', () => { $('#resetAsk').hidden = true; });
+$('#resetAsk').addEventListener('click', e => { if (e.target.id === 'resetAsk') $('#resetAsk').hidden = true; });
 
 // ---------- timer ----------
 let last = performance.now(), tickN = 0;
@@ -2155,13 +2184,17 @@ document.addEventListener('keydown', e => {
 let openFriendsOnLoad = /[?&]open=friends/.test(location.search);
 if (openFriendsOnLoad) history.replaceState(null, '', location.pathname);
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data && e.data.type === 'open-friends') openPanel('friends'); });
-initCloud();
 applyAppearance();
 if (S && S.puzzle && S.solution && DIFFS[S.diff]) { setupCages(); render(); if (S.done) openNew(); }
 else { S = null; openNew(); }
-if (openFriendsOnLoad && !cloudReady()) openFriendsOnLoad = false;
 updateBadges();
-if (cloudReady() && !user && !lsGet('sudoku-pwa-welcomed')) { lsSet('sudoku-pwa-welcomed', true); $('#welcome').hidden = false; }
+// Online accounts load after the board is on screen, so a slow connection never leaves the game blank.
+const loadScript = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.append(s); });
+loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(initCloud).catch(() => {}).finally(() => {
+  if (openFriendsOnLoad && !cloudReady()) openFriendsOnLoad = false;
+  updateBadges(); refreshPanel();
+  if (cloudReady() && !user && !lsGet('sudoku-pwa-welcomed') && $('#setSheet').hidden) { lsSet('sudoku-pwa-welcomed', true); $('#welcome').hidden = false; }
+});
 
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

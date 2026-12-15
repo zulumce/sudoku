@@ -1,6 +1,6 @@
 // Offline cache for the Sudoku PWA.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'sudoku-v26';
+const VERSION = 'sudoku-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -32,8 +32,10 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   // The Firebase settings file is fetched fresh when online, so edits to it take effect straight away.
   if (new URL(req.url).pathname.endsWith('firebase-config.js')) {
-    event.respondWith(fetch(req).then(res => { const c = res.clone(); caches.open(VERSION).then(x => x.put(req, c)); return res; })
-      .catch(() => caches.match(req)));
+    // Wait at most 3 seconds for the network, then use the saved copy.
+    const net = fetch(req).then(res => { if (res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put(req, c)); } return res; });
+    const slow = new Promise(r => setTimeout(r, 3000)).then(() => caches.match(req)).then(c => c || net);
+    event.respondWith(Promise.race([net, slow]).catch(() => caches.match(req)));
     return;
   }
   event.respondWith(
