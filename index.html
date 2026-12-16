@@ -85,7 +85,7 @@
 [data-skin="galaxy"] .cell.sel{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 12px rgba(255,211,107,.25)}
 .planets .notes span{opacity:.72}
 [data-skin="galaxy"] .cell.given.peer{background:var(--peer)}[data-skin="galaxy"] .cell.given.same{background:var(--same)}[data-skin="galaxy"] .cell.given.sel{background:var(--sel)}
-[data-skin="galaxy"] .sheet,[data-skin="galaxy"] .cover{background:#10132c}
+[data-skin="galaxy"] .sheet,[data-skin="galaxy"] .cover,[data-skin="galaxy"] #hintCard{background:#10132c}
 [data-skin="galaxy"] .chip,[data-skin="galaxy"] .icon-btn,[data-skin="galaxy"] .tool .ic,[data-skin="galaxy"] #pad button{background:rgba(20,24,56,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 svg.pl{width:1em;height:1em;display:block}
 .planets .cell .v{transform:none}
@@ -289,6 +289,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #board.has-arrows .cell .v,#board.has-arrows .notes span{text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 4px var(--halo),0 0 6px var(--halo)}
 #board.has-arrows .cell .v svg.pl{filter:drop-shadow(0 0 2px var(--halo))}
 #board.has-arrows #arrowLayer{opacity:.6}
+/* Smart hints: the area that explains it, the squares that prove it, and the answer square */
+.cell.h-house{background:color-mix(in srgb,var(--accent) 12%,var(--surface));--halo:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.cell.h-why{background:color-mix(in srgb,var(--accent) 28%,var(--surface));--halo:color-mix(in srgb,var(--accent) 28%,var(--surface))}
+.cell.h-why::after,.cell.h-target::after{content:'';position:absolute;inset:2px;border:2px solid var(--accent);border-radius:6px;pointer-events:none;z-index:3}
+.cell.h-why::after{border-style:dashed;opacity:.75}
+.cell.h-target{background:color-mix(in srgb,var(--accent) 42%,var(--surface));--halo:color-mix(in srgb,var(--accent) 42%,var(--surface))}
+.cell.h-target.wrong{background:var(--wrong-bg)}.cell.h-target.wrong::after{border-color:var(--wrong)}
+#hintCard{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);width:calc(100% - 24px);max-width:500px;z-index:15;
+  background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fade .2s}
+#hintCard.top{top:calc(env(safe-area-inset-top) + 8px);bottom:auto}
+#hintCard h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+#hintCard h3::before{content:'💡';font-size:16px}
+#hintCard p{margin:0 0 8px;font-size:14px;line-height:1.4}
+#hintCard .row{display:flex;gap:8px}
+#hintCard .row button{flex:1;margin:0;padding-top:10px;padding-bottom:10px}
 .notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
   place-items:center;font-size:calc(clamp(8px,2.5vw,12px) * var(--nfs,1));color:var(--muted);line-height:1}
 .roman .cell .v,.roman .notes span,.roman #pad button{letter-spacing:-.03em;white-space:nowrap}
@@ -303,7 +318,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .primary{background:var(--accent);color:var(--on-accent);padding:12px 22px;border-radius:12px;font-weight:700;font-size:15px}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0;font-size:12.5px;font-weight:600;color:var(--fg-muted);
   position:relative;text-shadow:var(--tshadow)}
 .tool .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--surface);
@@ -409,6 +424,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     <button class="tool" id="eraseBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-erase"></svg></span>Erase</button>
     <button class="tool" id="notesBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-notes"></svg></span><span class="badge" id="notesBadge">OFF</span>Notes</button>
     <button class="tool" id="hintBtn"><span class="ic"><svg viewBox="0 0 24 24" id="ic-hint"></svg></span>Hint</button>
+    <button class="tool" id="moreBtn" aria-label="More board options"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span>More</button>
   </div>
 
   <div id="pad"></div>
@@ -448,7 +464,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
       <section data-page="progress" hidden><div id="progBody"></div></section>
       <section data-page="help" hidden><div class="hs"><h4>The basics</h4>
         <p>Fill every row, every column and every 3×3 box with the numbers 1 to 9, each exactly once. Tap a cell, then tap a number.</p>
-        <p><b>Notes</b> lets you write small candidate numbers in a cell. <b>Undo</b> takes back your last move, <b>Erase</b> clears a cell, and <b>Hint</b> fills in one correct number. The pause button stops the clock.</p>
+        <p><b>Notes</b> lets you write small candidate numbers in a cell. <b>Undo</b> takes back your last move, <b>Erase</b> clears a cell, and <b>Hint</b> shows you the next logical step: it highlights a square, marks the numbers that prove it and explains why, for example “this is the only place a 7 fits in this box”. Tap <b>Fill it in</b> to place the number, or <b>Got it</b> to place it yourself. If you made a mistake, the hint points that out first. Select a square before tapping Hint to ask about that square. The pause button stops the clock.</p>
         <p>Easy and Medium are open from the start. Win 3 games on a level to unlock the next one. Quadruples, Arrow, Sandwich and X-Sums unlock after 5 Killer wins.</p></div>
       <div class="hs"><h4>Killer</h4>
         <p>Dashed cages show a small sum in their corner. The numbers inside a cage must add up to that sum, and a number can't repeat inside a cage.</p>
@@ -504,6 +520,30 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     </div>
     <button class="primary" id="winNew">New game</button>
     <button class="ghost" id="winClose">View board</button>
+  </div>
+</div>
+
+<div id="hintCard" role="dialog" aria-live="polite" hidden>
+  <h3 id="hintTitle"></h3>
+  <p id="hintText"></p>
+  <div class="row"><button class="ghost" id="hintGot">Got it</button><button class="primary" id="hintDo">Fill it in</button></div>
+</div>
+
+<div class="overlay" id="moreSheet" hidden>
+  <div class="sheet">
+    <h2>Board options</h2>
+    <button class="primary alt" id="clearNotesBtn">Clear all notes</button>
+    <button class="primary alt" id="restartBtn">Restart puzzle</button>
+    <button class="ghost" id="moreCancel">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay" id="boardAsk" hidden>
+  <div class="sheet">
+    <h2 id="boardAskTitle"></h2>
+    <p id="boardAskText"></p>
+    <button class="primary danger" id="boardAskYes"></button>
+    <button class="ghost" id="boardAskNo">Cancel</button>
   </div>
 </div>
 
@@ -1247,6 +1287,7 @@ function fmt(sec) {
 }
 function render() {
   if (!S) return;
+  const hintOn = hintStillValid();
   const selV = sel >= 0 ? S.values[sel] : 0;
   const counts = new Array(10).fill(0);
   const full = S.values.every(v => v), showWrong = settings.instant || full;
@@ -1263,10 +1304,11 @@ function render() {
     }
     let cls = baseCls[i];
     if (given) cls += ' given';
-    if (sel >= 0 && i !== sel && (R[i] === R[sel] || C[i] === C[sel] || B[i] === B[sel])) cls += ' peer';
-    if (selV && val === selV && i !== sel) cls += ' same';
+    if (!hintOn && sel >= 0 && i !== sel && (R[i] === R[sel] || C[i] === C[sel] || B[i] === B[sel])) cls += ' peer';
+    if (!hintOn && selV && val === selV && i !== sel) cls += ' same';
     if (showWrong && val && !given && val !== S.solution[i]) cls += ' wrong';
     if (i === sel) cls += ' sel';
+    if (hintOn) { if (i === hintCur.target) cls += ' h-target'; else if (hintCur.why.has(i)) cls += ' h-why'; else if (hintCur.house.has(i)) cls += ' h-house'; }
     const keep = el.className.match(/\b(shake|pop)\b/g);
     el.className = cls + (keep ? ' ' + keep.join(' ') : '');
   }
@@ -1359,6 +1401,7 @@ const isLocked = i => S.puzzle[i] !== 0 || (settings.instant && S.values[i] && S
 
 function input(v) {
   if (!canPlay()) return;
+  closeHint(true);
   if (sel < 0) { toast('Select a cell first'); return; }
   if (isLocked(sel)) return;
   if (notesMode) {
@@ -1377,31 +1420,304 @@ function input(v) {
 function erase() {
   if (!canPlay() || sel < 0 || isLocked(sel)) return;
   if (!S.values[sel] && !S.notes[sel]) return;
-  snapshot(); S.values[sel] = 0; S.notes[sel] = 0;
+  closeHint(true); snapshot(); S.values[sel] = 0; S.notes[sel] = 0;
   persist(); render();
 }
 function undo() {
   if (!canPlay()) return;
   const h = S.history.pop();
   if (!h) { toast('Nothing to undo'); return; }
-  S.values = h[0]; S.notes = h[1];
+  closeHint(true); S.values = h[0]; S.notes = h[1];
   persist(); render();
+}
+// ---- smart hints: find the easiest human step, explain it and highlight why ----
+let hintCur = null, lastHintKey = '';                     // { game, target, kind, val, why:Set, house:Set }
+const BOX_NAMES = ['top-left', 'top-middle', 'top-right', 'middle-left', 'centre', 'middle-right', 'bottom-left', 'bottom-middle', 'bottom-right'];
+const HOUSES = [];                      // 0-8 rows, 9-17 columns, 18-26 boxes
+for (let h = 0; h < 27; h++) HOUSES.push([...Array(81).keys()].filter(i => h < 9 ? R[i] === h : h < 18 ? C[i] === h - 9 : B[i] === h - 18));
+const houseName = h => h < 9 ? `row ${h + 1}` : h < 18 ? `column ${h - 8}` : `the ${BOX_NAMES[h - 18]} box`;
+const houseKind = h => h < 9 ? 'row' : h < 18 ? 'column' : 'box';
+function dname(d) {                     // a number the way the player sees it on the board
+  const m = glyphMode();
+  if (m === 'planets') return `${PLANET_NAMES[d]} (${d})`;
+  if (m === 'roman' || m === 'arabic') return GLYPHS[m][d];
+  return String(d);
+}
+const theName = d => (glyphMode() === 'planets' ? '' : 'the ') + dname(d);
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const aName = d => glyphMode() === 'planets' ? dname(d) : (glyphMode() === 'digits' && d === 8 ? 'an ' : 'a ') + dname(d);
+const manyName = d => glyphMode() === 'planets' ? PLANET_NAMES[d] + 's' : dname(d) + 's';
+const listNames = ds => ds.length < 2 ? ds.map(dname).join('') : ds.slice(0, -1).map(dname).join(', ') + ' or ' + dname(ds[ds.length - 1]);
+const andNames = ds => ds.length < 2 ? ds.map(dname).join('') : ds.slice(0, -1).map(dname).join(', ') + ' and ' + dname(ds[ds.length - 1]);
+const bitsOf = m => { const a = []; for (let d = 1; d <= 9; d++) if (m & (1 << d)) a.push(d); return a; };
+function candMask(i) {
+  let used = 0;
+  for (const p of PEERS[i]) if (S.values[p]) used |= 1 << S.values[p];
+  return 0x3fe & ~used;
+}
+function hintStillValid() {
+  if (!hintCur) return false;
+  const h = hintCur;
+  const ok = S && h.game === S && !S.done && !paused && !generating &&
+    (h.kind === 'wrong' ? S.values[h.target] === h.val : !S.values[h.target]);
+  if (!ok) closeHint(true);
+  return ok;
+}
+function closeHint(quiet) {
+  if (!hintCur) return;
+  hintCur = null; $('#hintCard').hidden = true;
+  if (!quiet) render();
+}
+function findHints() {
+  const out = [], add = (lvl, o) => { if (o.kind === 'wrong' || S.solution[o.target] === o.val) out.push({ lvl, ...o }); };
+  // 1. a wrong number: everything else depends on fixing it first
+  for (let i = 0; i < 81; i++) {
+    const v = S.values[i];
+    if (!v || S.puzzle[i] || v === S.solution[i]) continue;
+    const clash = PEERS[i].filter(p => S.values[p] === v);
+    add(0, { kind: 'wrong', target: i, val: v, why: new Set(clash), house: new Set(),
+      title: 'Mistake found',
+      text: clash.length
+        ? `${cap(theName(v))} in this square breaks the rules: there is already ${aName(v)} in the same ${(w => w.length > 2 ? w[0] + ', ' + w[1] + ' and ' + w[2] : w.join(' and '))(['row', 'column', 'box'].filter((_, k) => clash.some(p => [R, C, B][k][p] === [R, C, B][k][i])))} (marked). Remove it first.`
+        : `${cap(theName(v))} in this square doesn't break a rule yet, but it isn't the right number and it will block the solution later. Remove it first.` });
+  }
+  if (out.length) return out;
+  const cand = S.values.map((v, i) => v ? 0 : candMask(i));
+  // 2. full house: the last empty square of a row, column or box
+  for (let h = 0; h < 27; h++) {
+    const empty = HOUSES[h].filter(i => !S.values[i]);
+    if (empty.length !== 1) continue;
+    let have = 0; for (const i of HOUSES[h]) if (S.values[i]) have |= 1 << S.values[i];
+    const d = bitsOf(0x3fe & ~have)[0];
+    add(1, { kind: 'fill', target: empty[0], val: d, why: new Set(), house: new Set(HOUSES[h]),
+      title: `Last square in the ${houseKind(h)}`,
+      text: `This is the only empty square left in ${houseName(h)}. The only number missing there is ${dname(d)}.` });
+  }
+  // 3. hidden single: the only place a number fits in a box, row or column
+  for (const order of [[18, 27, 2], [0, 18, 3]]) for (let h = order[0]; h < order[1]; h++) {
+    const hs = HOUSES[h];
+    for (let d = 1; d <= 9; d++) {
+      if (hs.some(i => S.values[i] === d)) continue;
+      const spots = hs.filter(i => cand[i] & (1 << d));
+      if (spots.length !== 1) continue;
+      const t = spots[0], why = new Set();
+      for (const i of hs) {
+        if (S.values[i] || i === t) continue;
+        const already = PEERS[i].find(p => why.has(p) && S.values[p] === d);
+        if (already === undefined) { const p = PEERS[i].find(q => S.values[q] === d); if (p !== undefined) why.add(p); }
+      }
+      const others = hs.filter(i => !S.values[i] && i !== t).length;
+      add(order[2], { kind: 'fill', target: t, val: d, why, house: new Set(hs),
+        title: `Only place for ${dname(d)}`,
+        text: `Look at ${houseName(h)}. It still needs ${aName(d)}, ` +
+          (others ? `but ${others === 1 ? 'its other empty square is' : `its other ${others} empty squares are`} blocked by the marked ${why.size > 1 ? manyName(d) : dname(d)} in the same row, column or box. ` : '') +
+          `So ${theName(d)} can only go in this square.` });
+    }
+  }
+  // 4. naked single: the only number left for a square
+  for (let i = 0; i < 81; i++) {
+    if (S.values[i] || popcount(cand[i]) !== 1) continue;
+    const d = bitsOf(cand[i])[0], why = new Set(), seen = new Set();
+    for (const p of PEERS[i]) { const v = S.values[p]; if (v && !seen.has(v)) { seen.add(v); why.add(p); } }
+    const house = new Set([...HOUSES[R[i]], ...HOUSES[9 + C[i]], ...HOUSES[18 + B[i]]]);
+    add(4, { kind: 'fill', target: i, val: d, why, house,
+      title: 'Only number left',
+      text: `Row ${R[i] + 1}, column ${C[i] + 1} and ${houseName(18 + B[i])} already use ${andNames([...seen].sort())} between them (marked). The only number left for this square is ${dname(d)}.` });
+  }
+  // 5. killer cages and arrows with one square left
+  if (S.cage && S.sums) {
+    const byCage = {};
+    for (let i = 0; i < 81; i++) (byCage[S.cage[i]] = byCage[S.cage[i]] || []).push(i);
+    for (const c in byCage) {
+      const m = byCage[c], empty = m.filter(i => !S.values[i]);
+      if (empty.length !== 1 || m.length < 2) continue;
+      const got = m.reduce((a, i) => a + S.values[i], 0), d = S.sums[c] - got;
+      if (d < 1 || d > 9) continue;
+      add(5, { kind: 'fill', target: empty[0], val: d, why: new Set(m.filter(i => i !== empty[0])), house: new Set(),
+        title: 'Cage sum',
+        text: `This dashed cage adds up to ${S.sums[c]}. The other squares in it already make ${got}, so this square is ${S.sums[c]} − ${got} = ${dname(d)}.` });
+    }
+  }
+  // killer: the empty squares of a cage must make up the rest of its sum with different numbers
+  let candK = cand.slice();
+  if (S.cage && S.sums) {
+    candK = cand.slice();
+    const byCage = {};
+    for (let i = 0; i < 81; i++) (byCage[S.cage[i]] = byCage[S.cage[i]] || []).push(i);
+    for (const c in byCage) {
+      const m = byCage[c], empty = m.filter(i => !S.values[i]);
+      if (empty.length < 2 || empty.length > 6) continue;
+      let usedM = 0, got = 0; for (const i of m) if (S.values[i]) { usedM |= 1 << S.values[i]; got += S.values[i]; }
+      const need = S.sums[c] - got, poss = empty.map(() => 0), combos = new Set(), pick = [];
+      (function rec(k, left, usedNow) {
+        if (k === empty.length) { if (!left) { pick.forEach((d, j) => poss[j] |= 1 << d); combos.add(pick.slice().sort((x, y) => x - y).join('+')); } return; }
+        for (let d = 1; d <= 9 && d <= left; d++) {
+          if (!(cand[empty[k]] & (1 << d)) || (usedNow & (1 << d))) continue;
+          pick[k] = d; rec(k + 1, left - d, usedNow | (1 << d));
+        }
+      })(0, need, usedM);
+      empty.forEach((i, j) => { candK[i] = cand[i] & poss[j]; });
+      empty.forEach((i, j) => {
+        if (popcount(candK[i]) !== 1 || popcount(cand[i]) === 1) return;
+        const d = bitsOf(candK[i])[0], list = [...combos];
+        add(5, { kind: 'fill', target: i, val: d, why: new Set(m.filter(x => x !== i)), house: new Set([...HOUSES[R[i]], ...HOUSES[9 + C[i]], ...HOUSES[18 + B[i]]]),
+          title: 'Cage combination',
+          text: `This dashed cage adds up to ${S.sums[c]}${got ? `, and ${got} is already placed in it` : ''}. Its ${empty.length} empty squares must make ${need}, all with different numbers. ` +
+            (list.length === 1 ? `The only way that still fits their rows, columns and boxes is ${list[0]}. ` : list.length <= 4 ? `Ways that still fit their rows, columns and boxes: ${list.join(', ')}. ` : '') +
+            `Checking each square, the only number that works here is ${dname(d)}.` });
+      });
+    }
+  }
+  // quadruples: the numbers in a circle must appear in the 4 squares around it
+  if (S.quads) for (const q of S.quads) {
+    const qc = QUAD_CELLS(q.p), empty = qc.filter(i => !S.values[i]);
+    if (!empty.length) continue;
+    const quadBox = new Set(qc);
+    for (const d of new Set(q.d)) {
+      const needN = q.d.filter(x => x === d).length - qc.filter(i => S.values[i] === d).length;
+      if (needN !== 1) continue;
+      const spots = empty.filter(i => cand[i] & (1 << d));
+      if (spots.length !== 1) continue;
+      const t = spots[0], why = new Set();
+      for (const i of empty) if (i !== t) { const p = PEERS[i].find(x => S.values[x] === d); if (p !== undefined) why.add(p); }
+      add(5, { kind: 'fill', target: t, val: d, why, house: quadBox,
+        title: 'Circle clue',
+        text: `The circle on the corner of these 4 squares says ${aName(d)} must be one of them.` +
+          (empty.length > 1 ? ` The other empty square${empty.length > 2 ? 's here can’t' : ' here can’t'} take it (the marked ${dname(d)} already sits in the same row, column or box).` : '') +
+          ` So ${theName(d)} goes in this square.` });
+    }
+    if (q.d.length === 4) {                 // four numbers listed: these squares hold only those numbers
+      let m = 0; q.d.forEach(d => m |= 1 << d);
+      const left = q.d.slice(); qc.forEach(i => { const k = left.indexOf(S.values[i]); if (S.values[i] && k >= 0) left.splice(k, 1); });
+      let lm = 0; left.forEach(d => lm |= 1 << d);
+      for (const i of empty) {
+        const before = candK[i]; candK[i] &= lm;
+        if (popcount(candK[i]) === 1 && popcount(before) > 1) {
+          const d = bitsOf(candK[i])[0];
+          add(5, { kind: 'fill', target: i, val: d, why: new Set(qc.filter(x => x !== i)), house: new Set([...HOUSES[R[i]], ...HOUSES[9 + C[i]], ...HOUSES[18 + B[i]]]),
+            title: 'Circle clue',
+            text: `The circle on the corner of these 4 squares lists 4 numbers (${andNames(q.d)}), so these squares can only hold those. ` +
+              `${left.length < 4 ? `Still missing: ${andNames(left)}. ` : ''}Its row, column and box leave only ${dname(d)} for this square.` });
+        }
+      }
+    }
+  }
+  if (S.arrows) for (const a of S.arrows) {
+    const pathEmpty = a.path.filter(i => !S.values[i]), pathSum = a.path.reduce((x, i) => x + S.values[i], 0);
+    if (!S.values[a.c] && !pathEmpty.length && pathSum <= 9)
+      add(5, { kind: 'fill', target: a.c, val: pathSum, why: new Set(a.path), house: new Set(),
+        title: 'Arrow sum',
+        text: `The number in a circle equals the sum of the numbers along its arrow. This arrow adds up to ${a.path.map(i => S.values[i]).join(' + ')} = ${pathSum}, so the circle is ${dname(pathSum)}.` });
+    else if (S.values[a.c] && pathEmpty.length === 1) {
+      const d = S.values[a.c] - pathSum, rest = a.path.filter(i => i !== pathEmpty[0]);
+      if (d >= 1 && d <= 9) add(5, { kind: 'fill', target: pathEmpty[0], val: d, why: new Set([a.c, ...rest]), house: new Set(),
+        title: 'Arrow sum',
+        text: `The circle is ${S.values[a.c]}, and the numbers along an arrow must add up to the circle. ${rest.length ? `The rest of this arrow already makes ${pathSum}, so this square is ${S.values[a.c]} − ${pathSum} = ${dname(d)}.` : `This is the only square on the arrow, so it is ${dname(d)} too.`}` });
+    }
+  }
+  if (out.length) return out;
+  // 6. nothing simple: show the few numbers this square could be, then give the answer
+  let best = -1;
+  for (let i = 0; i < 81; i++) if (!S.values[i] && (best < 0 || popcount(candK[i]) < popcount(candK[best]))) best = i;
+  if (sel >= 0 && !S.values[sel] && popcount(candK[sel]) <= popcount(candK[best]) + 1) best = sel;
+  if (best < 0) return out;
+  const ds = bitsOf(candK[best]), d = S.solution[best];
+  const extra = S.cage ? ' the cage sums and' : S.arrows ? ' the arrows and' : S.quads ? ' the circled clues and' : S.lines ? ' the clues around the edge and' : '';
+  out.push({ lvl: 6, kind: 'fill', target: best, val: d, why: new Set(), house: new Set([...HOUSES[R[best]], ...HOUSES[9 + C[best]], ...HOUSES[18 + B[best]]]),
+    title: 'A tricky spot',
+    text: `There is no simple step I can point to right now. By its row, column${S.cage ? ', box and cage' : ' and box'} this square can only be ${listNames(ds)}.${ds.length > 1 ? ` Working it through with${extra} the other squares shows the answer is ${dname(d)}.` : ''}` });
+  return out;
 }
 function hint() {
   if (!canPlay()) return;
   if (S.chal) { toast('Hints are off in challenges'); return; }
-  let i = sel;
-  if (i < 0 || isLocked(i)) {
-    const open = [];
-    for (let k = 0; k < 81; k++) if (S.values[k] !== S.solution[k]) open.push(k);
-    if (!open.length) return;
-    i = open[(Math.random() * open.length) | 0];
+  if (hintStillValid()) return;                       // the current hint is still on screen
+  if (S.values.every((v, i) => v === S.solution[i])) return;
+  const all = findHints();
+  if (!all.length) return;
+  const mine = all.filter(h => h.target === sel);     // explain the selected square when there is an easy reason for it
+  let pick;
+  if (mine.length && mine[0].lvl < 6) pick = mine.reduce((a, b) => b.lvl < a.lvl ? b : a);
+  else {
+    const low = Math.min(...all.map(h => h.lvl)), easy = all.filter(h => h.lvl === low);
+    pick = easy[(Math.random() * easy.length) | 0];
   }
-  sel = i; snapshot();
-  S.values[i] = S.solution[i]; S.notes[i] = 0;
-  clearPeerNotes(i, S.solution[i]); S.hints++;
-  flash(i, 'pop'); persist(); render(); checkWin();
+  hintCur = { game: S, ...pick };
+  const key = pick.kind + pick.target + ':' + pick.val + ':' + S.values.join('');
+  if (lastHintKey !== key) { S.hints++; lastHintKey = key; }      // asking again for the same step is free
+  sel = pick.target; persist();
+  $('#hintTitle').textContent = pick.title;
+  $('#hintText').textContent = pick.text;
+  $('#hintDo').textContent = pick.kind === 'wrong' ? 'Remove it' : 'Fill it in';
+  $('#hintCard').hidden = false;
+  placeHintCard();
+  render();
 }
+function placeHintCard() {                // above the board when there is room, so the number pad stays free to use
+  const card = $('#hintCard');
+  if (card.hidden) return;
+  card.classList.remove('top');
+  const room = boardEl.getBoundingClientRect().top;
+  if (room >= card.offsetHeight + 4) { card.classList.add('top'); return; }
+  // small screen: put the card where it hides fewest of the marked squares (ties go to the bottom)
+  const marked = hintCur ? [hintCur.target, ...hintCur.why] : [];
+  const hidden = () => { const r = card.getBoundingClientRect(); return marked.filter(i => { const c = cells[i].el.getBoundingClientRect(); return c.bottom > r.top && c.top < r.bottom; }).length; };
+  const atBottom = hidden(); card.classList.add('top');
+  if (hidden() >= atBottom) card.classList.remove('top');
+}
+addEventListener('resize', placeHintCard);
+function applyHint() {
+  const h = hintCur;
+  if (!hintStillValid() || !canPlay()) return;
+  closeHint(true);
+  sel = h.target; snapshot();
+  if (h.kind === 'wrong') { S.values[h.target] = 0; S.notes[h.target] = 0; }
+  else { S.values[h.target] = h.val; S.notes[h.target] = 0; clearPeerNotes(h.target, h.val); flash(h.target, 'pop'); }
+  persist(); render(); checkWin();
+}
+$('#hintDo').addEventListener('click', applyHint);
+$('#hintGot').addEventListener('click', () => closeHint());
+
+// ---- board options: clear all notes, restart the puzzle (both ask first)
+let boardAction = null;
+function askBoard(title, text, yes, fn) {
+  $('#moreSheet').hidden = true;
+  $('#boardAskTitle').textContent = title; $('#boardAskText').textContent = text; $('#boardAskYes').textContent = yes;
+  boardAction = fn; $('#boardAsk').hidden = false;
+}
+function clearAllNotes() {
+  snapshot(); S.notes = new Array(81).fill(0);
+  persist(); render(); toast('All notes cleared. Undo brings them back.');
+}
+function restartPuzzle() {
+  closeHint(true);
+  S.values = S.puzzle.slice(); S.notes = new Array(81).fill(0); S.history = [];
+  if (!S.chal) { S.elapsed = 0; S.mistakes = 0; S.hints = 0; }         // in a challenge the clock keeps running, so restarting can't help
+  sel = -1; paused = false; persist(); render(); updateTimer();
+  toast('Puzzle restarted');
+}
+function openMore() {
+  if (!S || generating) return;
+  if (S.done) { toast('This puzzle is finished. Start a new game instead.'); return; }
+  $('#moreSheet').hidden = false;
+}
+$('#moreBtn').addEventListener('click', openMore);
+$('#moreCancel').addEventListener('click', () => { $('#moreSheet').hidden = true; });
+$('#moreSheet').addEventListener('click', e => { if (e.target.id === 'moreSheet') $('#moreSheet').hidden = true; });
+$('#clearNotesBtn').addEventListener('click', () => {
+  if (!S.notes.some(n => n)) { $('#moreSheet').hidden = true; toast('There are no notes to clear'); return; }
+  askBoard('Clear all notes?', 'Every pencil note on the board will be removed. Your numbers stay where they are.', 'Yes, clear notes', clearAllNotes);
+});
+$('#restartBtn').addEventListener('click', () => {
+  askBoard('Restart this puzzle?', S.chal
+    ? 'All your numbers and notes will be removed and the puzzle goes back to the start. In a challenge the clock keeps running.'
+    : 'All your numbers and notes will be removed, and the timer, mistakes and hints go back to zero. This can’t be undone.',
+    'Yes, restart', restartPuzzle);
+});
+$('#boardAskYes').addEventListener('click', () => { const f = boardAction; boardAction = null; $('#boardAsk').hidden = true; if (f && S && !S.done) f(); });
+$('#boardAskNo').addEventListener('click', () => { boardAction = null; $('#boardAsk').hidden = true; });
+$('#boardAsk').addEventListener('click', e => { if (e.target.id === 'boardAsk') { boardAction = null; $('#boardAsk').hidden = true; } });
+
 function checkWin() {
   for (let i = 0; i < 81; i++) if (S.values[i] !== S.solution[i]) return;
   S.done = true; sel = -1;
@@ -2305,6 +2621,9 @@ loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(init
 // Every open sheet, the settings panel and every settings sub-page add one history step when the
 // player opens them (always from a tap), so "back" closes the top one instead of leaving the app.
 const BACK_LAYERS = [                       // checked in this order: the top-most layer first
+  ['#boardAsk', () => $('#boardAskNo').click()],
+  ['#hintCard', () => $('#hintGot').click()],
+  ['#moreSheet', () => $('#moreCancel').click()],
   ['#resetAsk', () => $('#resetNo').click()],
   ['#saveAsk', () => $('#askCancel').click()],
   ['#welcome', () => $('#wGuest').click()],
