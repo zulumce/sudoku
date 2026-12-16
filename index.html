@@ -1881,7 +1881,7 @@ async function refreshSocial(quiet) {
       try { const p = await FB.getDoc(FB.doc(db, 'profiles', uid)); social.profiles[uid] = p.exists() ? p.data() : null; } catch (e) { social.profiles[uid] = null; }
     }
     social.loaded = true;
-    announce(quiet);
+    announce();
     await flushResults();
   } catch (e) { console.warn('social', e); }
   updateBadges();
@@ -1910,10 +1910,12 @@ function actionable() {
   }
   return a;
 }
-function announce(quiet) {
-  const seen = new Set(lsGet(seenKey()) || []), fresh = actionable().filter(x => !seen.has(x.id) && !x.silent);
+function announce() {
+  // Tell the player about everything new since they last saw it, including what arrived while the app was closed.
+  // Only the very first check on a device stays silent, so old requests and challenges aren't announced all at once.
+  const stored = lsGet(seenKey()), seen = new Set(stored || []), fresh = actionable().filter(x => !seen.has(x.id) && !x.silent);
   actionable().forEach(x => seen.add(x.id)); lsSet(seenKey(), [...seen].slice(-500));
-  if (!fresh.length || quiet) return;
+  if (!fresh.length || !stored) return;
   if (document.hidden && notifyOn() && navigator.serviceWorker) {
     navigator.serviceWorker.ready.then(reg => fresh.forEach(x => reg.showNotification(x.title, { body: x.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: x.id, data: { url: './?open=friends' } }))).catch(() => {});
   } else toast(fresh.length === 1 ? `${fresh[0].title}: ${fresh[0].body}` : `${fresh.length} new updates in Friends`, 4000);
@@ -1951,6 +1953,15 @@ async function ensureLookups() {             // make sure people can find this p
 }
 
 // ---- friend requests
+// Ask the push server (see push-worker.js) to alert the other player, even if their app is closed.
+// The server reads the request or challenge itself, so only the kind and id are sent.
+const pushUrl = () => { const u = (window.SUDOKU_FIREBASE_CONFIG || {}).pushUrl; return u && !/^PASTE/.test(u) ? u : ''; };
+function pushNotify(kind, id) {
+  const url = pushUrl(), u = auth && auth.currentUser;
+  if (!url || !u || !navigator.onLine) return;
+  u.getIdToken().then(t => fetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ kind, id }) }))
+    .catch(e => console.warn('push', e));
+}
 async function sendFriendRequest(text) {
   const t = nameKey(text);
   if (!t) throw new Error('Type a username or an email address.');
@@ -1962,10 +1973,12 @@ async function sendFriendRequest(text) {
   const reverse = social.incoming.find(r => r.from === uid);
   if (reverse) { await acceptRequest(reverse); return `${username} had already asked you, so you’re now friends!`; }
   await FB.setDoc(FB.doc(db, 'friendRequests', user.uid + '_' + uid), { from: user.uid, fromName: user.name || '', to: uid, toName: username, status: 'pending', at: Date.now() });
+  pushNotify('request', user.uid + '_' + uid);
   return `Friend request sent to ${username}.`;
 }
 async function acceptRequest(r) {
   await FB.updateDoc(FB.doc(db, 'friendRequests', r.id), { status: 'accepted' });
+  pushNotify('friend', r.id);
   await FB.setDoc(FB.doc(db, 'profiles', user.uid), { friends: FB.arrayUnion(r.from) }, { merge: true });
   toast(`You and ${r.fromName} are now friends`);
   await refreshSocial(true);
@@ -1985,6 +1998,7 @@ async function sendChallenge(d) {
   const c = { from: user.uid, fromName: user.name || '', to: d.to, toName: socialName(d.to), level: d.level, levelName: DIFFS[d.level].name,
     skin: d.skin, font: d.font, puzzle: JSON.stringify(payload), status: 'pending', results: {}, createdAt: Date.now() };
   await FB.setDoc(FB.doc(db, 'challenges', id), c);
+  pushNotify('challenge', id);
   social.challenges.unshift(Object.assign({ id }, c));
   return Object.assign({ id }, c);
 }
@@ -2008,7 +2022,7 @@ async function flushResults() {             // send finished challenge times (ke
       await FB.updateDoc(ref, { ['results.' + user.uid]: { t: r.t, m: r.m, at: Date.now() } });
       const snap = await FB.getDoc(ref), c = snap.data();
       const res = c.results || {}, a = res[c.from], b = res[c.to];
-      if (a && b && c.status !== 'done') await FB.updateDoc(ref, { status: 'done', winner: a.t <= b.t ? c.from : c.to });
+      if (a && b && c.status !== 'done') { await FB.updateDoc(ref, { status: 'done', winner: a.t <= b.t ? c.from : c.to }); pushNotify('result', r.id); }
       pendingResults = pendingResults.filter(x => x.id !== r.id); persist();
     } catch (e) { console.warn('result', e); }
   }
@@ -2031,7 +2045,7 @@ async function setNotifications(on) {
   toast('Notifications are on');
 }
 let fcmToken = '';
-async function registerPush() {             // real push only works once the Cloud Functions are deployed (see README)
+async function registerPush() {             // alerts while the app is closed need the push server (push-worker.js) and a vapidKey
   const cfg = window.SUDOKU_FIREBASE_CONFIG || {};
   if (!FB || !user || !notifyOn() || !cfg.vapidKey || /^PASTE/.test(cfg.vapidKey)) return;
   try {
@@ -2046,7 +2060,7 @@ function buildNotifications() {
   const denied = 'Notification' in window && Notification.permission === 'denied';
   el.innerHTML = `<button class="auto-row${on ? ' on' : ''}" id="notifRow"><span><b>Enable notifications</b><small>Friend requests, challenges and challenge results</small></span><span class="sw"></span></button>
     <div class="err" id="notifMsg">${denied ? 'Notifications are blocked for this app. Allow them in your phone or browser settings, then try again.' : ''}</div>
-    <p class="note">You decide: with this off, you still see a dot on the settings button and a message in the app when something new arrives.</p>
+    <p class="note">${pushUrl() ? 'With this on, alerts reach this device even when the app is closed.' : 'With this on, alerts arrive while the app is open or was used recently.'} With it off, you still see a dot on the settings button and a message in the app when something new arrives.</p>
     <p class="note">On iPhone and iPad, notifications only work after adding the app to your Home Screen (Safari → Share → Add to Home Screen).</p>
     ${user ? '' : '<p class="note">Log in to receive friend requests and challenges.</p>'}`;
   $('#notifRow').addEventListener('click', () => setNotifications(!on));
@@ -2100,8 +2114,8 @@ function buildFriends() {
   on('[data-acc]', b => acceptRequest(social.incoming.find(r => r.id === b.dataset.acc)));
   on('[data-dec]', async b => { await FB.deleteDoc(FB.doc(db, 'friendRequests', b.dataset.dec)); await refreshSocial(true); });
   on('[data-cancel]', async b => { await FB.deleteDoc(FB.doc(db, 'friendRequests', b.dataset.cancel)); await refreshSocial(true); });
-  on('[data-cacc]', async b => { const c = social.challenges.find(x => x.id === b.dataset.cacc); await FB.updateDoc(FB.doc(db, 'challenges', c.id), { status: 'accepted' }); c.status = 'accepted'; playChallenge(c); });
-  on('[data-cdec]', async b => { await FB.updateDoc(FB.doc(db, 'challenges', b.dataset.cdec), { status: 'declined' }); await refreshSocial(true); });
+  on('[data-cacc]', async b => { const c = social.challenges.find(x => x.id === b.dataset.cacc); await FB.updateDoc(FB.doc(db, 'challenges', c.id), { status: 'accepted' }); pushNotify('accepted', c.id); c.status = 'accepted'; playChallenge(c); });
+  on('[data-cdec]', async b => { await FB.updateDoc(FB.doc(db, 'challenges', b.dataset.cdec), { status: 'declined' }); pushNotify('declined', b.dataset.cdec); await refreshSocial(true); });
   on('[data-cdel]', async b => { await FB.deleteDoc(FB.doc(db, 'challenges', b.dataset.cdel)); social.challenges = social.challenges.filter(x => x.id !== b.dataset.cdel); buildFriends(); });
   on('[data-play]', async b => playChallenge(social.challenges.find(x => x.id === b.dataset.play)));
   el.querySelectorAll('[data-cmp]').forEach(b => b.addEventListener('click', () => { friendSel = b.dataset.cmp; showPage('friend'); }));
@@ -2271,7 +2285,10 @@ document.addEventListener('keydown', e => {
 // ---------- start ----------
 let openFriendsOnLoad = /[?&]open=friends/.test(location.search);
 if (openFriendsOnLoad) history.replaceState(null, '', location.pathname);
-navigator.serviceWorker?.addEventListener('message', e => { if (e.data && e.data.type === 'open-friends') openPanel('friends'); });
+navigator.serviceWorker?.addEventListener('message', e => {
+  if (e.data && e.data.type === 'open-friends') openPanel('friends');
+  if (e.data && e.data.type === 'refresh-social' && user && FB) refreshSocial();
+});
 applyAppearance();
 if (S && S.puzzle && S.solution && DIFFS[S.diff]) { setupCages(); render(); if (S.done) openNew(); }
 else { S = null; openNew(); }

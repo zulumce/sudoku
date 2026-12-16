@@ -1,6 +1,6 @@
 // Offline cache for the Sudoku PWA.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'sudoku-v33';
+const VERSION = 'sudoku-v35';
 const ASSETS = [
   './',
   './index.html',
@@ -52,13 +52,18 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Push notifications (sent by the optional Cloud Functions in the firebase/ folder).
+// Push notifications (sent by the push server, push-worker.js).
+// If the game is open on screen, it shows the news itself, so no phone alert is needed.
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) {}
   const m = d.data || d;
-  event.waitUntil(self.registration.showNotification(m.title || 'Sudoku', {
-    body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.tag || undefined, data: { url: m.url || './?open=friends' } }));
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(wins => {
+    const open = wins.find(w => w.focused);
+    if (open) { open.postMessage({ type: 'refresh-social' }); return; }
+    return self.registration.showNotification(m.title || 'Sudoku', {
+      body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.tag || undefined, data: { url: m.url || './?open=friends' } });
+  }));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
