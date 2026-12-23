@@ -1,6 +1,6 @@
 // Offline cache for the Sudoku PWA.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'sudoku-v39';
+const VERSION = 'sudoku-v41';
 const ASSETS = [
   './',
   './index.html',

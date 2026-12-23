@@ -392,6 +392,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 .font.on{border-color:var(--accent)}
 .font b{display:block;font-size:22px;font-weight:400;line-height:1.2}
 .font small{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif}
+.toast.guide{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;width:calc(100% - 24px);max-width:480px;box-sizing:border-box;text-align:center;line-height:1.4;cursor:grab;touch-action:pan-y;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;animation:fade .2s}
 @media (min-height:820px){.app{gap:18px;padding-top:calc(env(safe-area-inset-top) + 24px)}}
@@ -1449,8 +1450,23 @@ function flash(i, cls) {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   setTimeout(() => el.classList.remove(cls), 400);
 }
-function toast(msg, ms = 1800) {
+function toast(msg, ms = 1800, guide) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  if (guide) {                                   // how-to-play tips sit at the top, away from the board and number pad; swipe left or right to close
+    document.querySelectorAll('.toast.guide').forEach(x => x.remove());
+    t.classList.add('guide');
+    let x0 = null, dx = 0;
+    const move = x => { t.style.transform = `translateX(calc(-50% + ${x}px))`; t.style.opacity = Math.max(.2, 1 - Math.abs(x) / 260); };
+    t.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; t.style.transition = 'none'; t.setPointerCapture(e.pointerId); });
+    t.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; move(dx); });
+    const end = () => {
+      if (x0 === null) return; x0 = null;
+      t.style.transition = 'transform .2s, opacity .2s';
+      if (Math.abs(dx) > 60) { move(Math.sign(dx) * innerWidth); setTimeout(() => t.remove(), 200); }   // swiped far enough: slide away
+      else move(0);                                                                                   // not far enough: snap back
+    };
+    t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+  }
   document.body.append(t); setTimeout(() => t.remove(), ms);
 }
 
@@ -1884,12 +1900,13 @@ async function newGame(diff) {
   applyAppearance();
   setupCages();
   render();
-  if (S.cage) toast('Killer: the numbers in each dashed cage add up to its small sum, with no repeats in a cage.', 5000);
-  if (S.quads) toast('Quadruples: every number in a circle must appear in the 4 cells that touch it.', 5000);
+  document.querySelectorAll('.toast.guide').forEach(x => x.remove());
+  if (S.cage) toast('Killer: the numbers in each dashed cage add up to its small sum, with no repeats in a cage.', 5000, true);
+  if (S.quads) toast('Quadruples: every number in a circle must appear in the 4 cells that touch it.', 5000, true);
   const tips = { arrow: 'Arrow: the digits along each arrow add up to the digit in its circle.',
     sandwich: 'Sandwich: each outside number is the sum of the digits between the 1 and the 9 in that row or column.',
     xsum: 'X-Sums: if the first digit from that side is X, the first X digits add up to the outside number.' };
-  if (tips[kind]) toast(tips[kind], 6000);
+  if (tips[kind]) toast(tips[kind], 6000, true);
 }
 // Easy and Medium are open from the start for every kind; Hard, Master and Expert open per kind (see LEVELS).
 // In an embedded preview (e.g. the claude.ai page) everything is open for testing.
