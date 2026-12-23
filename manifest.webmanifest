@@ -4,7 +4,7 @@
   "description": "Offline Sudoku: six kinds of puzzles with five levels each, notes, hints and themes.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#5c1221",
   "theme_color": "#5c1221",
@@ -27,9 +27,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "display_override": [
-    "fullscreen",
-    "standalone"
   ]
 }

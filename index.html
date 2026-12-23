@@ -2749,7 +2749,9 @@ const installedApp = () => ['standalone', 'minimal-ui', 'fullscreen'].some(m => 
 // When the player pulls down the clock-and-battery bar, full screen ends. The same swipe also reaches the game as a tap,
 // so wait a few seconds before going full screen again: the bar stays up, and a tap after that hides it.
 let fsLeftAt = 0;
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fsLeftAt = Date.now(); });
+let fsUsed = false;
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) fsUsed = true; else fsLeftAt = Date.now(); });
+addEventListener('resize', () => { if (fsUsed && !document.fullscreenElement) fsLeftAt = Date.now(); });   // the bars appearing also resizes the page
 function goFullscreen() {
   const el = document.documentElement;
   if (!installedApp() || document.fullscreenElement || !el.requestFullscreen || Date.now() - fsLeftAt < 4000) return;
