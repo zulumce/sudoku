@@ -606,6 +606,15 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
   </div>
 </div>
 
+<div class="overlay" id="notifAsk" hidden>
+  <div class="sheet">
+    <h2>Turn on notifications?</h2>
+    <p>Find out when a friend challenges you or sends a request.</p>
+    <button class="primary" id="notifYes">Turn on</button>
+    <button class="ghost" id="notifNo">Not now</button>
+  </div>
+</div>
+
 <div class="overlay" id="limitAsk" hidden>
   <div class="sheet">
     <h2>Three mistakes</h2>
@@ -2164,7 +2173,7 @@ async function onAuth(u) {
     switchProfile(me);
   } else { user = me; lsSet(LAST_USER, user); }
   await pullCloud();
-  lookupsDone = false; startSocial(); registerPush();
+  lookupsDone = false; startSocial(); registerPush(true); setTimeout(offerNotifications, 1500);
   refreshPanel();
   if (openFriendsOnLoad) { openFriendsOnLoad = false; openPanel('friends'); }
 }
@@ -2314,7 +2323,7 @@ function buildAccount() {
       <p class="note">Your progress, best times, unlocked levels and settings are saved to your account. Log in with the same email on another phone or tablet to continue there.</p>
       <div class="pa" style="display:flex;gap:8px"><button class="btn" id="aSync">Sync now</button><button class="btn" id="aOut">Log out</button></div>`;
     $('#aSync').addEventListener('click', async () => { await pullCloud(); refreshPanel(); toast(navigator.onLine ? 'Synced' : 'You are offline'); });
-    $('#aOut').addEventListener('click', async () => { await pushCloud(true); await FB.signOut(auth); toast('Logged out. Playing as guest.'); });
+    $('#aOut').addEventListener('click', async () => { await pushCloud(true); await forgetPush(); await FB.signOut(auth); toast('Logged out. Playing as guest.'); });
     return;
   }
   const signup = acctTab === 'signup';
@@ -2514,7 +2523,7 @@ function announce() {
   actionable().forEach(x => seen.add(x.id)); lsSet(seenKey(), [...seen].slice(-500));
   if (!fresh.length || !stored) return;
   if (document.hidden && notifyOn() && navigator.serviceWorker) {
-    navigator.serviceWorker.ready.then(reg => fresh.forEach(x => reg.showNotification(x.title, { body: x.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: x.id, data: { url: './?open=friends' } }))).catch(() => {});
+    navigator.serviceWorker.ready.then(reg => fresh.forEach(x => reg.showNotification(x.title, { body: x.body, icon: 'icon-192.png', badge: 'badge.png', tag: x.id, data: { url: './?open=friends' } }))).catch(() => {});
   } else toast(fresh.length === 1 ? `${fresh[0].title}: ${fresh[0].body}` : `${fresh.length} new updates in Friends`, 4000);
 }
 function badgeCount() {
@@ -2634,35 +2643,84 @@ async function setNotifications(on) {
   const msg = $('#notifMsg');
   if (!on) {
     lsSet(NOTIFY_KEY, false);
-    try { if (FB && user && fcmToken) { await FB.setDoc(FB.doc(db, 'tokens', user.uid), { list: FB.arrayRemove(fcmToken) }, { merge: true }); await FB.deleteToken(FB.getMessaging()); fcmToken = ''; } } catch (e) {}
+    await forgetPush();
     buildNotifications(); return;
   }
   if (!('Notification' in window)) { msg.textContent = 'This browser doesn’t support notifications. On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then turn this on from the installed app.'; return; }
   const p = await Notification.requestPermission();
-  if (p !== 'granted') { lsSet(NOTIFY_KEY, false); buildNotifications(); $('#notifMsg').textContent = 'Notifications are blocked for this app. Allow them in your phone or browser settings, then try again.'; return; }
+  if (p !== 'granted') { lsSet(NOTIFY_KEY, false); buildNotifications(); $('#notifMsg').textContent = BLOCKED; return; }
   lsSet(NOTIFY_KEY, true);
-  await registerPush();
+  if (user && pushUrl()) pushState = 'wait';
   buildNotifications();
-  toast('Notifications are on');
+  await registerPush(true);
+  if (pushState !== 'fail') toast('Notifications are on');
 }
-let fcmToken = '';
-async function registerPush() {             // alerts while the app is closed need the push server (push-worker.js) and a vapidKey
+// Alerts while the app is closed need the push server (push-worker.js) and a vapidKey. Each device gets its own address ("token"),
+// stored under the player's account. PUSH_KEY remembers which account this device's token belongs to.
+const PUSH_KEY = 'sudoku-pwa-push';
+let pushState = '', pushWhy = '', pushBusy = null, pushRetry = 0, pushTries = 0;      // '' | 'wait' | 'ok' | 'fail'
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+function setPush(state, why) { pushState = state; pushWhy = why || ''; if (!$('#setSheet').hidden && curPage === 'notifications') buildNotifications(); }
+function registerPush(fresh) {
+  if (fresh) pushTries = 0;
+  return pushBusy || (pushBusy = connectPush().finally(() => { pushBusy = null; }));
+}
+async function connectPush() {
   const cfg = window.SUDOKU_FIREBASE_CONFIG || {};
-  if (!FB || !user || !notifyOn() || !cfg.vapidKey || /^PASTE/.test(cfg.vapidKey)) return;
+  clearTimeout(pushRetry);
+  if (!FB || !user || !cfg.vapidKey || /^PASTE/.test(cfg.vapidKey)) { setPush(''); return; }
+  if (!notifyOn()) { if (lsGet(PUSH_KEY)) await forgetPush(); setPush(''); return; }          // switched off, but this device was still registered
+  if (!navigator.onLine) { setPush('fail', 'You’re offline. Notifications start when you’re back online.'); return; }
+  if (pushState !== 'ok') setPush('wait');
+  const uid = user.uid;
   try {
-    if (!(await FB.messagingSupported())) return;
-    const reg = await navigator.serviceWorker.ready;
-    fcmToken = await FB.getToken(FB.getMessaging(), { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
-    if (fcmToken) await FB.setDoc(FB.doc(db, 'tokens', user.uid), { list: FB.arrayUnion(fcmToken) }, { merge: true });
-  } catch (e) { console.warn('push', e); }
+    if (!(await FB.messagingSupported())) { setPush('fail', 'This browser doesn’t support notifications. Please use Chrome, or Safari on iPhone.'); return; }
+    const opts = { vapidKey: cfg.vapidKey, serviceWorkerRegistration: await within(navigator.serviceWorker.ready, 15000) };
+    const get = () => within(FB.getToken(FB.getMessaging(), opts), 20000), list = FB.doc(db, 'tokens', uid);
+    let t = await get();
+    const rec = lsGet(PUSH_KEY);
+    if (!rec || rec.uid !== uid) {           // another account used this device (or we can't tell): get a new address, so alerts never go to the wrong player
+      const old = t;
+      await within(FB.deleteToken(FB.getMessaging()), 15000);
+      t = await get();
+      if (old !== t) await FB.setDoc(list, { list: FB.arrayRemove(old) }, { merge: true });
+    }
+    if (!t) throw new Error('no token');
+    if (!user || user.uid !== uid) return;
+    await within(FB.setDoc(list, { list: FB.arrayUnion(t) }, { merge: true }), 15000);
+    if (rec && rec.uid === uid && rec.token !== t) FB.setDoc(list, { list: FB.arrayRemove(rec.token) }, { merge: true }).catch(() => {});
+    lsSet(PUSH_KEY, { uid, token: t }); pushTries = 0; setPush('ok');
+  } catch (e) {
+    console.warn('push', e);
+    if (pushTries < 4) { setPush('wait'); pushRetry = setTimeout(() => registerPush(), [5, 20, 60, 180][pushTries++] * 1000); }      // tries again quietly
+    else setPush('fail', 'Notifications can’t connect right now. Please check your internet.');
+  }
 }
+async function forgetPush() {                // switched off or logged out: this device stops getting this account's alerts
+  clearTimeout(pushRetry);
+  const rec = lsGet(PUSH_KEY); if (!rec || !FB) return;
+  try { if (user && user.uid === rec.uid) await within(FB.setDoc(FB.doc(db, 'tokens', rec.uid), { list: FB.arrayRemove(rec.token) }, { merge: true }), 5000); localStorage.removeItem(PUSH_KEY); } catch (e) { console.warn('push', e); }
+  setPush('');
+}
+const pushAgain = () => { if (!document.hidden && FB && user && pushState !== 'ok' && (notifyOn() || lsGet(PUSH_KEY))) registerPush(true); };
+window.addEventListener('online', pushAgain);
+document.addEventListener('visibilitychange', pushAgain);
+const BLOCKED = 'Notifications are blocked. Allow them for Sudoku in your phone’s settings.';
+// Every phone or tablet has to be allowed separately, so the game asks once on each device after login.
+function offerNotifications(tries = 0) {
+  if (!user || !pushUrl() || !('Notification' in window) || Notification.permission === 'denied' || notifyOn() || lsGet(NOTIFY_KEY) === false) return;
+  const busy = introOn || document.hidden || generating || [...document.querySelectorAll('.overlay')].some(o => !o.hidden && o.id !== 'setSheet');
+  if (busy) { if (tries < 60) setTimeout(() => offerNotifications(tries + 1), 5000); return; }
+  $('#notifAsk').hidden = false;
+}
+$('#notifYes').addEventListener('click', () => { $('#notifAsk').hidden = true; buildNotifications(); setNotifications(true); });
+$('#notifNo').addEventListener('click', () => { $('#notifAsk').hidden = true; lsSet(NOTIFY_KEY, false); });
 function buildNotifications() {
   const on = notifyOn(), el = $('#notifBody');
   const denied = 'Notification' in window && Notification.permission === 'denied';
   el.innerHTML = `<button class="auto-row${on ? ' on' : ''}" id="notifRow"><span><b>Enable notifications</b><small>Friend requests, challenges and challenge results</small></span><span class="sw"></span></button>
-    <div class="err" id="notifMsg">${denied ? 'Notifications are blocked for this app. Allow them in your phone or browser settings, then try again.' : ''}</div>
-    <p class="note">${pushUrl() ? 'With this on, alerts reach this device even when the app is closed.' : 'With this on, alerts arrive while the app is open or was used recently.'} With it off, you still see a dot on the settings button and a message in the app when something new arrives.</p>
-    <p class="note">On iPhone and iPad, notifications only work after adding the app to your Home Screen (Safari → Share → Add to Home Screen).</p>
+    <div class="err" id="notifMsg">${denied ? BLOCKED : on && user && pushState === 'fail' ? esc(pushWhy) : ''}</div>
+    ${'Notification' in window ? '' : '<p class="note">On iPhone and iPad, first add the game to your Home Screen: Safari → Share → Add to Home Screen.</p>'}
     ${user ? '' : '<p class="note">Log in to receive friend requests and challenges.</p>'}`;
   $('#notifRow').addEventListener('click', () => setNotifications(!on));
 }
@@ -2839,7 +2897,7 @@ $('#resetAsk').addEventListener('click', e => { if (e.target.id === 'resetAsk') 
 let last = performance.now(), tickN = 0, introOn = false;
 setInterval(() => {
   const now = performance.now();
-  if (S && !S.done && !paused && !generating && !introOn && $('#limitAsk').hidden && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
+  if (S && !S.done && !paused && !generating && !introOn && $('#limitAsk').hidden && $('#notifAsk').hidden && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
     S.elapsed += (now - last) / 1000;
     updateTimer();
     if (++tickN % 5 === 0) persist();
@@ -2973,6 +3031,7 @@ loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(init
 // Every open sheet, the settings panel and every settings sub-page add one history step when the
 // player opens them (always from a tap), so "back" closes the top one instead of leaving the app.
 const BACK_LAYERS = [                       // checked in this order: the top-most layer first
+  ['#notifAsk', () => $('#notifNo').click()],
   ['#limitAsk', () => $('#limitOk').click()],
   ['#boardAsk', () => $('#boardAskNo').click()],
   ['#hintCard', () => $('#hintGot').click()],

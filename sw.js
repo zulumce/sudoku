@@ -1,6 +1,6 @@
 // Offline cache for the Sudoku PWA.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'sudoku-v58';
+const VERSION = 'sudoku-v61';
 const ASSETS = [
   './',
   './index.html',
@@ -60,9 +60,11 @@ self.addEventListener('push', event => {
   const m = d.data || d;
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(wins => {
     const open = wins.find(w => w.focused);
-    if (open) { open.postMessage({ type: 'refresh-social' }); return; }
+    // iPhone and iPad switch alerts off for good if a message arrives without showing one, so there it's always shown.
+    const apple = /iPhone|iPad|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
+    if (open) { open.postMessage({ type: 'refresh-social' }); if (!apple) return; }
     return self.registration.showNotification(m.title || 'Sudoku', {
-      body: m.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.tag || undefined, data: { url: m.url || './?open=friends' } });
+      body: m.body || '', icon: 'icon-192.png', badge: 'badge.png', tag: m.tag || undefined, data: { url: m.url || './?open=friends' } });
   }));
 });
 self.addEventListener('notificationclick', event => {
