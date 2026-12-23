@@ -2746,9 +2746,13 @@ window.addEventListener('pagehide', persist);
 // Installed app: hide the phone's status and navigation bars, so no coloured strip shows below the game.
 // Some phones ignore the manifest's "fullscreen" setting, so ask for it directly; browsers only allow this after a tap.
 const installedApp = () => ['standalone', 'minimal-ui', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+// When the player pulls down the clock-and-battery bar, full screen ends. The same swipe also reaches the game as a tap,
+// so wait a few seconds before going full screen again: the bar stays up, and a tap after that hides it.
+let fsLeftAt = 0;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fsLeftAt = Date.now(); });
 function goFullscreen() {
   const el = document.documentElement;
-  if (!installedApp() || document.fullscreenElement || !el.requestFullscreen) return;
+  if (!installedApp() || document.fullscreenElement || !el.requestFullscreen || Date.now() - fsLeftAt < 4000) return;
   el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 }
 document.addEventListener('pointerup', goFullscreen, true);
