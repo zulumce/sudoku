@@ -2743,21 +2743,6 @@ document.addEventListener('visibilitychange', () => {
   else if (user && FB && Date.now() - lastPull > 20000 && !generating) { lastPull = Date.now(); pullCloud(); }   // back in the app: bring in what you did on other devices
 });
 window.addEventListener('pagehide', persist);
-// Installed app: hide the phone's status and navigation bars, so no coloured strip shows below the game.
-// Some phones ignore the manifest's "fullscreen" setting, so ask for it directly; browsers only allow this after a tap.
-const installedApp = () => ['standalone', 'minimal-ui', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches);
-// When the player pulls down the clock-and-battery bar, full screen ends. The same swipe also reaches the game as a tap,
-// so wait a few seconds before going full screen again: the bar stays up, and a tap after that hides it.
-let fsLeftAt = 0;
-let fsUsed = false;
-document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) fsUsed = true; else fsLeftAt = Date.now(); });
-addEventListener('resize', () => { if (fsUsed && !document.fullscreenElement) fsLeftAt = Date.now(); });   // the bars appearing also resizes the page
-function goFullscreen() {
-  const el = document.documentElement;
-  if (!installedApp() || document.fullscreenElement || !el.requestFullscreen || Date.now() - fsLeftAt < 4000) return;
-  el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-}
-document.addEventListener('pointerup', goFullscreen, true);
 darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) buildAppearance(); });
 $('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
 
