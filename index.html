@@ -160,6 +160,11 @@ svg.pl{width:1em;height:1em;display:block}
 .field{display:block;margin:0 0 12px}
 .field span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
 .field input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+.hintline{display:block;font-size:13px;color:var(--muted);margin-top:6px}.hintline.ok{color:var(--accent);font-weight:600}
+.pw{position:relative}.pw input{padding-right:52px}.pw input::-ms-reveal{display:none}
+.pw button{position:absolute;right:2px;top:0;bottom:0;width:46px;display:grid;place-items:center;color:var(--muted)}
+.pw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pw button[aria-pressed="true"]{color:var(--accent)}.pw button[aria-pressed="true"] .slash{display:none}
 .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .tabs{display:flex;background:var(--peer);border-radius:12px;padding:4px;margin-bottom:16px}
 .tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
@@ -404,7 +409,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 .font b{display:block;font-size:22px;font-weight:400;line-height:1.2}
 .font small{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif}
 .toast.guide{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;width:calc(100% - 24px);max-width:480px;box-sizing:border-box;text-align:center;line-height:1.4;cursor:grab;touch-action:pan-y;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
+.toast{width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;animation:fade .2s}
 @media (min-height:820px){.app{gap:18px;padding-top:calc(env(safe-area-inset-top) + 24px)}}
 .app>.status{margin-top:auto}
@@ -503,7 +508,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
       <div class="skins" id="skinList"></div>
       <h3>Font</h3>
       <div class="fonts" id="fontList"></div></section>
-      <section data-page="gameplay" hidden><button class="auto-row" id="instantRow"><span><b>Show mistakes instantly</b><small>Wrong numbers turn red straight away and the mistake counter goes up.</small></span><span class="sw"></span></button>
+      <section data-page="gameplay" hidden><button class="auto-row" id="instantRow"><span><b>Show mistakes instantly</b><small>Wrong numbers turn red straight away and the mistake counter goes up. In challenges this stops after 3 mistakes.</small></span><span class="sw"></span></button>
       <p class="note">When this is off, nothing is marked while you play and there is no mistake counter. Once the board is full, any wrong numbers are highlighted so you can fix them.</p></section>
       <section data-page="friends" hidden><div id="friendsBody"></div></section>
       <section data-page="friend" hidden><div id="friendBody"></div></section>
@@ -530,6 +535,10 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
       <div class="hs"><h4>X-Sums</h4>
         <p>Look at the first number from the side with the clue, and call it X. The first X numbers from that side add up to the clue.</p>
         <div class="ex"><div class="exr"><em>11</em><div class="exc"><i class="m">3</i><i class="m">2</i><i class="m">6</i><i class="">1</i><i class="">4</i><i class="">5</i><i class="">7</i><i class="">8</i><i class="">9</i></div></div><span class="exn">First number is 3, so 3 + 2 + 6 = 11</span></div></div>
+      <div class="hs"><h4>Challenges</h4>
+        <p>You and your friend get the same puzzle, and the fastest correct finish wins. Hints are off.</p>
+        <p><b>No restarts:</b> once you start a challenge, it’s always saved with your time and mistakes. You can play something else and come back to it from Settings → Friends or Saved games, but you can’t start it over.</p>
+        <p><b>Three mistakes:</b> if <b>Show mistakes instantly</b> is on in Settings → Gameplay, the game corrects your first three mistakes. After the third one it no longer tells you which numbers are right or wrong, but you can still finish and win. Wrong numbers that show up when you switch the setting on during a challenge count as mistakes too.</p></div>
       <div class="hs"><h4>Galaxy theme</h4>
         <p>In the Galaxy theme the numbers become the Sun and the planets in order: Sun = 1, Mercury = 2, Venus = 3, Earth = 4, Mars = 5, Jupiter = 6, Saturn = 7, Uranus = 8, Neptune = 9. Planets are used in Classic sudoku only; Killer, Arrow and the other kinds show normal numbers, because their sums and clues need them.</p></div>
       <div class="hs contact"><h4>Need more help?</h4>
@@ -583,6 +592,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     <h2>Board options</h2>
     <button class="primary alt" id="clearNotesBtn">Clear all notes</button>
     <button class="primary alt" id="restartBtn">Restart puzzle</button>
+    <p id="noRestart" style="margin:12px 0 4px;text-align:center" hidden>Challenges can’t be restarted.</p>
     <button class="ghost" id="moreCancel">Cancel</button>
   </div>
 </div>
@@ -593,6 +603,14 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
     <p id="boardAskText"></p>
     <button class="primary danger" id="boardAskYes"></button>
     <button class="ghost" id="boardAskNo">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay" id="limitAsk" hidden>
+  <div class="sheet">
+    <h2>Three mistakes</h2>
+    <p>That was your third mistake in this challenge. From now on, the game won’t correct your numbers or show you which ones are wrong. You can still finish and win, so check carefully!</p>
+    <button class="primary" id="limitOk">Got it</button>
   </div>
 </div>
 
@@ -1445,13 +1463,25 @@ function fmt(sec) {
   const mm = String(m).padStart(2, '0'), ss = String(s).padStart(2, '0');
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
+// Challenges: after three mistakes the game stops saying what is right or wrong. S.known keeps the board as it was
+// at that moment, so what the player had already been told (red or locked numbers) stays, but nothing new is given away.
+const CHAL_LIMIT = 3;
+const spent = () => !!(S && S.chal && !S.done && S.mistakes >= CHAL_LIMIT);
+const checking = () => settings.instant && !spent();
+const told = i => checking() || !!(spent() && S.known && S.known[i] === S.values[i]);   // may the player see if this number is right?
+const mistakeCount = () => S.chal ? (settings.instant || S.mistakes >= CHAL_LIMIT ? Math.min(S.mistakes, CHAL_LIMIT) : null) : settings.instant ? S.mistakes : null;
+function hitLimit(known) {
+  S.mistakes = CHAL_LIMIT; S.known = known.slice();
+  setTimeout(() => { if (spent()) { document.querySelectorAll('.toast').forEach(t => t.remove()); $('#limitAsk').hidden = false; } }, 450);
+}
 function render() {
   if (!S) return;
+  if (spent() && !S.known) S.known = S.values.slice();       // a challenge started before this rule existed
   const hintOn = hintStillValid();
   const selV = sel >= 0 ? S.values[sel] : 0;
   const counts = new Array(10).fill(0);
-  const full = S.values.every(v => v), showWrong = settings.instant || full;
-  for (let i = 0; i < 81; i++) { const v = S.values[i]; if (v && (!settings.instant || v === S.solution[i])) counts[v]++; }
+  const full = S.values.every(v => v), fullShow = full && !spent();
+  for (let i = 0; i < 81; i++) { const v = S.values[i]; if (v && (!told(i) || v === S.solution[i])) counts[v]++; }
   for (let i = 0; i < 81; i++) {
     const { el, v, ns } = cells[i];
     const val = S.values[i], given = S.puzzle[i] !== 0;
@@ -1466,7 +1496,7 @@ function render() {
     if (given) cls += ' given';
     if (!hintOn && sel >= 0 && i !== sel && (R[i] === R[sel] || C[i] === C[sel] || B[i] === B[sel])) cls += ' peer';
     if (!hintOn && selV && val === selV && i !== sel) cls += ' same';
-    if (showWrong && val && !given && val !== S.solution[i]) cls += ' wrong';
+    if (val && !given && (fullShow || told(i)) && val !== S.solution[i]) cls += ' wrong';
     if (i === sel) cls += ' sel';
     if (hintOn) { if (i === hintCur.target) cls += ' h-target'; else if (hintCur.why.has(i)) cls += ' h-why'; else if (hintCur.house.has(i)) cls += ' h-house'; }
     const keep = el.className.match(/\b(shake|pop)\b/g);
@@ -1475,7 +1505,7 @@ function render() {
   for (let v = 1; v <= 9; v++) {
     setGlyph(padBtns[v].querySelector('.n'), v);
     padBtns[v].setAttribute('aria-label', glyphMode() === 'planets' ? PLANET_NAMES[v] : String(v));
-    padBtns[v].querySelector('small').textContent = 9 - counts[v];
+    padBtns[v].querySelector('small').textContent = Math.max(0, 9 - counts[v]);
     padBtns[v].classList.toggle('done', counts[v] >= 9);
   }
   drawQuads();
@@ -1483,7 +1513,7 @@ function render() {
   $('#notesBtn').classList.toggle('on', notesMode);
   $('#notesBadge').textContent = notesMode ? 'ON' : 'OFF';
   $('#diffLabel').innerHTML = `<b>${(DIFFS[S.diff] || {}).name || ''}</b>${S.chal ? ` · vs ${esc(S.chal.vs)}` : ''}`;
-  $('#mistWrap').innerHTML = settings.instant ? `Mistakes <b id="mistakes">${S.mistakes}</b>` : 'Mistakes <b>off</b>';
+  $('#mistWrap').innerHTML = mistakeCount() == null ? 'Mistakes <b>off</b>' : `Mistakes <b id="mistakes">${mistakeCount()}${S.chal ? '/' + CHAL_LIMIT : ''}</b>`;
   $('#pauseCover').hidden = !paused;
   $('#pauseIc').innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M9 6v12M15 6v12"/>';
   updateTimer();
@@ -1575,7 +1605,7 @@ function snapshot() {
   if (S.history.length > 200) S.history.shift();
 }
 function clearPeerNotes(i, v) { for (const p of PEERS[i]) S.notes[p] &= ~(1 << v); }
-const isLocked = i => S.puzzle[i] !== 0 || (settings.instant && S.values[i] && S.values[i] === S.solution[i]);
+const isLocked = i => S.puzzle[i] !== 0 || (S.values[i] && S.values[i] === S.solution[i] && told(i));
 
 function input(v) {
   if (!canPlay()) return;
@@ -1588,12 +1618,13 @@ function input(v) {
   } else {
     if (S.values[sel] === v) return;
     snapshot(); S.values[sel] = v; S.notes[sel] = 0;
-    if (!settings.instant) { clearPeerNotes(sel, v); flash(sel, 'pop'); }
-    else if (v !== S.solution[sel]) { S.mistakes++; flash(sel, 'shake'); if (navigator.vibrate) navigator.vibrate(40); }
+    if (!checking()) { clearPeerNotes(sel, v); flash(sel, 'pop'); }
+    else if (v !== S.solution[sel]) { S.mistakes++; flash(sel, 'shake'); if (navigator.vibrate) navigator.vibrate(40); if (spent()) hitLimit(S.values); }
     else { clearPeerNotes(sel, v); flash(sel, 'pop'); }
   }
   persist(); render(); checkWin();
-  if (!settings.instant && !S.done && S.values.every(x => x)) toast('The board is full, but some numbers are wrong. They are now marked in red.', 4000);
+  if (spent() && S.values.every(x => x)) toast('The board is full, but something isn’t right yet. Check your numbers.', 4000);
+  else if (!settings.instant && !S.done && S.values.every(x => x)) toast('The board is full, but some numbers are wrong. They are now marked in red.', 4000);
 }
 function erase() {
   if (!canPlay() || sel < 0 || isLocked(sel)) return;
@@ -1868,15 +1899,17 @@ function clearAllNotes() {
   persist(); render(); toast('All notes cleared. Undo brings them back.');
 }
 function restartPuzzle() {
+  if (S.chal) return;
   closeHint(true);
   S.values = S.puzzle.slice(); S.notes = new Array(81).fill(0); S.history = [];
-  if (!S.chal) { S.elapsed = 0; S.mistakes = 0; S.hints = 0; }         // in a challenge the clock keeps running, so restarting can't help
+  S.elapsed = 0; S.mistakes = 0; S.hints = 0;
   sel = -1; paused = false; persist(); render(); updateTimer();
   toast('Puzzle restarted');
 }
 function openMore() {
   if (!S || generating) return;
   if (S.done) { toast('This puzzle is finished. Start a new game instead.'); return; }
+  $('#restartBtn').hidden = !!S.chal; $('#noRestart').hidden = !S.chal;      // challenges can't be restarted
   $('#moreSheet').hidden = false;
 }
 $('#moreBtn').addEventListener('click', openMore);
@@ -1887,9 +1920,8 @@ $('#clearNotesBtn').addEventListener('click', () => {
   askBoard('Clear all notes?', 'Every pencil note on the board will be removed. Your numbers stay where they are.', 'Yes, clear notes', clearAllNotes);
 });
 $('#restartBtn').addEventListener('click', () => {
-  askBoard('Restart this puzzle?', S.chal
-    ? 'All your numbers and notes will be removed and the puzzle goes back to the start. In a challenge the clock keeps running.'
-    : 'All your numbers and notes will be removed, and the timer, mistakes and hints go back to zero. This can’t be undone.',
+  if (S.chal) return;
+  askBoard('Restart this puzzle?', 'All your numbers and notes will be removed, and the timer, mistakes and hints go back to zero. This can’t be undone.',
     'Yes, restart', restartPuzzle);
 });
 $('#boardAskYes').addEventListener('click', () => { const f = boardAction; boardAction = null; $('#boardAsk').hidden = true; if (f && S && !S.done) f(); });
@@ -1901,9 +1933,10 @@ function checkWin() {
   S.done = true; sel = -1;
   const t = Math.floor(S.elapsed);
   if (S.chal) {                                    // challenge: the time goes to the challenge, not to level stats
-    pendingResults.push({ id: S.chal.id, t, m: settings.instant ? S.mistakes : null });
+    savedGone['c' + S.chal.id] = Date.now(); saved = saved.filter(e => !(e.game.chal && e.game.chal.id === S.chal.id));
+    pendingResults.push({ id: S.chal.id, t, m: mistakeCount() });
     persist(); render(); flushResults().then(() => refreshSocial(true));
-    $('#wTime').textContent = fmt(t); $('#wMist').textContent = settings.instant ? S.mistakes : '–'; $('#wBest').textContent = '–';
+    $('#wTime').textContent = fmt(t); $('#wMist').textContent = mistakeCount() ?? '–'; $('#wBest').textContent = '–';
     $('#winSub').textContent = `Challenge vs ${S.chal.vs} · the result appears in Settings → Friends once you’ve both finished.`;
     setTimeout(() => { $('#winSheet').hidden = false; }, 450);
     return;
@@ -2161,15 +2194,27 @@ function mergeData(local, remote) {
   for (const g of [local.savedGone || {}, remote.savedGone || {}]) for (const [id, t] of Object.entries(g)) if (t > cutoff && !(gone[id] > t)) gone[id] = t;
   const byId = new Map();
   for (const e of [...(local.saved || []), ...(remote.saved || [])]) if (e && e.id && e.game && e.game.puzzle && !gone[e.id] && !byId.has(e.id)) byId.set(e.id, e);
+  const cid = g => (g && g.chal ? g.chal.id : null);
   // The unfinished game on the other device isn't thrown away: it becomes a saved game.
   const other = remoteNewer ? local.game : remote.game, otherAt = remoteNewer ? local.savedAt : remote.savedAt;
-  if (hasProgress(other) && !(out.game && out.game.puzzle && out.game.puzzle.join('') === other.puzzle.join('')) && !other.chal) {
+  if (hasProgress(other) && !(out.game && out.game.puzzle && out.game.puzzle.join('') === other.puzzle.join('')) && !cid(other)) {
     let h = 0; for (const c of other.puzzle.join('')) h = (h * 31 + c.charCodeAt(0)) | 0;
     const id = 'g' + (h >>> 0).toString(36);
     if (!gone[id] && !byId.has(id) && ![...byId.values()].some(e => e.game.puzzle.join('') === other.puzzle.join('')))
       byId.set(id, { id, at: otherAt || Date.now(), game: Object.assign({}, other, { history: [] }) });
   }
-  out.saved = [...byId.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, MAX_SAVED);
+  // A started challenge is never lost: keep one copy of each, the one played the longest, until it's finished.
+  if (cid(other) && !other.done) byId.set('other', { id: 'c' + cid(other) + '-' + (otherAt || 0).toString(36), at: otherAt || Date.now(), game: Object.assign({}, other, { history: [] }) });
+  const best = new Map();
+  for (const [key, e] of byId) {
+    const c = cid(e.game); if (!c) continue;
+    byId.delete(key);
+    if (!gone['c' + c] && !(best.has(c) && (best.get(c).game.elapsed || 0) >= (e.game.elapsed || 0))) best.set(c, e);
+  }
+  const mine = best.get(cid(out.game));
+  if (mine) { best.delete(cid(out.game)); if (!out.game.done && (mine.game.elapsed || 0) > (out.game.elapsed || 0)) out.game = mine.game; }
+  best.forEach(e => byId.set(e.id, e));
+  out.saved = trimSaved([...byId.values()].sort((a, b) => (b.at || 0) - (a.at || 0)));
   out.savedGone = gone;
   return out;
 }
@@ -2202,7 +2247,7 @@ function pushCloud(now) {
         const snap = await FB.getDoc(FB.doc(db, 'players', user.uid));
         if (snap.exists()) {
           const m = mergeData(snapshotData(), JSON.parse(snap.data().data || '{}'));
-          saved = m.saved; savedGone = m.savedGone; stats = m.stats; hist = m.hist; resetAt = m.resetAt;
+          saved = m.saved.filter(e => !(S && S.chal && e.game.chal && e.game.chal.id === S.chal.id)); savedGone = m.savedGone; stats = m.stats; hist = m.hist; resetAt = m.resetAt;
           lsSet(storeKey(), snapshotData());
           if (!$('#setSheet').hidden && curPage === 'saved') buildSaved();
         }
@@ -2227,7 +2272,7 @@ function refreshPanel() { if (!$('#setSheet').hidden && (curPage === 'home' || c
 const AUTH_ERRORS = {
   'auth/email-already-in-use': 'An account with this email already exists. Try logging in.',
   'auth/invalid-email': 'That email address doesn’t look right.',
-  'auth/weak-password': 'Please use a password with at least 6 characters.',
+  'auth/weak-password': 'Please use a password with at least 8 characters.',
   'auth/invalid-credential': 'Wrong email or password.',
   'auth/wrong-password': 'Wrong email or password.',
   'auth/user-not-found': 'No account with this email. Try signing up.',
@@ -2277,7 +2322,7 @@ function buildAccount() {
     <form id="aForm" novalidate>
       ${signup ? '<label class="field"><span>Username</span><input id="aName" autocomplete="username" maxlength="24" required></label>' : ''}
       <label class="field"><span>Email</span><input id="aEmail" type="email" autocomplete="email" required></label>
-      <label class="field"><span>Password</span><input id="aPass" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" minlength="6" required></label>
+      <div class="field"><label for="aPass"><span>Password</span></label><div class="pw"><input id="aPass" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="${signup ? 8 : 6}"${signup ? ' aria-describedby="aPassHint"' : ''} required><button type="button" id="aEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>${signup ? '<small class="hintline" id="aPassHint">At least 8 characters</small>' : ''}</div>
       <div class="err" id="aErr"></div>
       <button class="primary" style="width:100%" type="submit">${signup ? 'Create account' : 'Log in'}</button>
       ${signup ? '' : '<button type="button" class="link" id="aForgot">Forgot password?</button>'}
@@ -2286,6 +2331,10 @@ function buildAccount() {
     <p class="note">${signup ? 'Your current progress on this device moves into your new account.' : 'Logging in loads your saved progress from your account.'}</p>`;
   el.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { acctTab = b.dataset.t; buildAccount(); }));
   $('#aGuest').addEventListener('click', closePanel);
+  const showPass = on => { $('#aPass').type = on ? 'text' : 'password'; $('#aEye').setAttribute('aria-pressed', on); $('#aEye').setAttribute('aria-label', on ? 'Hide password' : 'Show password'); };
+  if (signup) $('#aPass').addEventListener('input', () => { const ok = $('#aPass').value.length >= 8; $('#aPassHint').classList.toggle('ok', ok); $('#aPassHint').textContent = (ok ? '✓ ' : '') + 'At least 8 characters'; });
+  $('#aEye').addEventListener('pointerdown', e => e.preventDefault());       // keep the keyboard open
+  $('#aEye').addEventListener('click', () => showPass($('#aPass').type === 'password'));
   const err = m => { $('#aErr').textContent = m; $('#aErr').classList.remove('ok'); };
   if ($('#aForgot')) $('#aForgot').addEventListener('click', async () => {
     const email = $('#aEmail').value.trim();
@@ -2294,11 +2343,12 @@ function buildAccount() {
     catch (e) { err(authMsg(e)); }
   });
   $('#aForm').addEventListener('submit', async e => {
-    e.preventDefault();
+    e.preventDefault(); showPass(false);
     const email = $('#aEmail').value.trim(), pass = $('#aPass').value, name = signup ? $('#aName').value.trim() : '';
     if (signup && !name) return err('Please choose a username.');
     if (signup && !/^[A-Za-z0-9_.\-]{3,20}$/.test(name)) return err('Usernames are 3–20 letters, numbers, dots, dashes or underscores.');
     if (!email || !pass) return err('Please fill in your email and password.');
+    if (signup && pass.length < 8) return err('Please use a password with at least 8 characters.');   // only new accounts; older, shorter passwords still log in
     if (!EMAIL_RE.test(email)) return err(AUTH_ERRORS['auth/invalid-email']);
     if (!navigator.onLine) return err(AUTH_ERRORS['auth/network-request-failed']);
     const btn = e.submitter || $('#aForm .primary'); btn.disabled = true; btn.textContent = 'Please wait…';
@@ -2323,17 +2373,26 @@ function buildAccount() {
 
 // ---------- saved (unfinished) games ----------
 const MAX_SAVED = 30;
+function trimSaved(list) { let n = 0; return list.filter(e => e.game.chal || n++ < MAX_SAVED); }     // challenges never drop off the end
+// Is this challenge still to be finished? (false once it was finished, declined or cancelled)
+function chalOpen(g) {
+  if (!g || !g.chal || g.done) return false;
+  if (!user || !social.loaded) return true;
+  const c = social.challenges.find(x => x.id === g.chal.id);
+  return !!c && c.status !== 'done' && c.status !== 'declined' && !(c.results || {})[user.uid];
+}
 const hasProgress = g => !!(g && !g.done && (g.values.some((v, i) => v && !g.puzzle[i]) || g.notes.some(n => n) || g.elapsed > 20));
 let askAction = null;
 function askThen(fn) {
+  if (chalOpen(S)) { saveCurrent(); fn(); toast('Your challenge is saved. Continue it in Settings → Friends.', 3500); return; }   // a started challenge is always saved
   if (!hasProgress(S)) { fn(); return; }
   askAction = fn;
   $('#saveAsk').hidden = false;
 }
 function saveCurrent() {
-  if (!hasProgress(S)) return;
+  if (!hasProgress(S) && !chalOpen(S)) return;
   saved.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), game: Object.assign({}, S, { history: [] }) });
-  if (saved.length > MAX_SAVED) saved = saved.slice(0, MAX_SAVED);
+  saved = trimSaved(saved);
   persist(); pushCloud();
 }
 function resumeSaved(id) {
@@ -2366,19 +2425,20 @@ function buildSaved() {
     el.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><p class="note center">No saved games yet.<br>If you start a new game before finishing one, choose <b>Save for later</b> and it will appear here.</p></div>';
     return;
   }
-  el.innerHTML = `<div class="sv-top"><span>${saved.length} saved game${saved.length > 1 ? 's' : ''}</span><button class="del-all" id="delAll">${BIN}<span>Delete all</span></button></div>`
+  el.innerHTML = `<div class="sv-top"><span>${saved.length} saved game${saved.length > 1 ? 's' : ''}</span>${saved.some(e => !chalOpen(e.game)) ? `<button class="del-all" id="delAll">${BIN}<span>Delete all</span></button>` : ''}</div>`
     + saved.map(e => {
       const g = e.game, filled = g.values.filter(v => v).length;
       const when = new Date(e.at).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      return `<div class="sv"><button class="sv-open" data-id="${e.id}">${miniBoard(g)}<span class="sv-i"><b>${esc((DIFFS[g.diff] || {}).name || g.diff)}</b><small>Saved ${when}</small><small>${fmt(g.elapsed)} played · ${Math.round(filled / 81 * 100)}% filled</small><span class="sv-go">Continue →</span></span></button>`
-        + `<button class="bin" data-del="${e.id}" aria-label="Delete this saved game">${BIN}</button></div>`;
+      return `<div class="sv"><button class="sv-open" data-id="${e.id}">${miniBoard(g)}<span class="sv-i"><b>${esc((DIFFS[g.diff] || {}).name || g.diff)}</b><small>Saved ${when}</small>${g.chal ? `<small>Challenge vs ${esc(g.chal.vs)}</small>` : ''}<small>${fmt(g.elapsed)} played · ${Math.round(filled / 81 * 100)}% filled</small><span class="sv-go">Continue →</span></span></button>`
+        + (chalOpen(g) ? '</div>' : `<button class="bin" data-del="${e.id}" aria-label="Delete this saved game">${BIN}</button></div>`);
     }).join('');
   el.querySelectorAll('.sv-open').forEach(b => b.addEventListener('click', () => resumeSaved(b.dataset.id)));
   el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => armDelete(b, 'Delete?', () => {
     saved = saved.filter(x => x.id !== b.dataset.del); savedGone[b.dataset.del] = Date.now(); persist(); pushCloud(); buildSaved(); toast('Saved game deleted');
   })));
-  $('#delAll').addEventListener('click', e => armDelete(e.currentTarget, 'Tap again to delete all', () => {
-    saved.forEach(x => { savedGone[x.id] = Date.now(); }); saved = []; persist(); pushCloud(); buildSaved(); toast('All saved games deleted');
+  $('#delAll')?.addEventListener('click', e => armDelete(e.currentTarget, 'Tap again to delete all', () => {
+    saved.forEach(x => { if (!chalOpen(x.game)) savedGone[x.id] = Date.now(); }); saved = saved.filter(x => chalOpen(x.game)); persist(); pushCloud(); buildSaved();
+    toast(saved.length ? 'Saved games deleted. Unfinished challenges are kept.' : 'All saved games deleted', 2600);
   }));
 }
 
@@ -2540,15 +2600,19 @@ async function sendChallenge(d) {
   return Object.assign({ id }, c);
 }
 function playChallenge(c) {
+  if (S && !S.done && S.chal && S.chal.id === c.id) { closePanel(); $('#newSheet').hidden = true; toast('Continuing your challenge'); return; }   // pressing Play again doesn't reset the clock or the mistakes
+  if (pendingResults.some(x => x.id === c.id) || (S && S.done && S.chal && S.chal.id === c.id)) { toast('You’ve already finished this challenge. Your time is on its way to your friend.', 3000); return; }
+  const kept = saved.find(e => e.game.chal && e.game.chal.id === c.id && !e.game.done);
+  if (kept) { resumeSaved(kept.id); return; }
   askThen(() => {
     const P = JSON.parse(c.puzzle);
     S = { diff: normKey(P.diff), puzzle: P.puzzle, solution: P.solution, cage: P.cage, sums: P.sums, quads: P.quads, arrows: P.arrows, lines: P.lines, lineType: P.lineType,
       values: P.puzzle.slice(), notes: new Array(81).fill(0), mistakes: 0, hints: 0, elapsed: 0, done: false, history: [],
       chal: { id: c.id, skin: c.skin, font: c.font, vs: otherOf(c).name } };
     sel = -1; paused = false; notesMode = false;
-    persist(); closePanel(); $('#newSheet').hidden = true; $('#winSheet').hidden = true;
+    persist(); pushCloud(); closePanel(); $('#newSheet').hidden = true; $('#winSheet').hidden = true;
     applyAppearance(); setupCages(); render(); updateTimer();
-    toast(`Challenge vs ${S.chal.vs}: fastest correct finish wins. Hints are off.`, 4500);
+    toast(`Challenge vs ${S.chal.vs}: fastest correct finish wins. Hints are off.${settings.instant ? ' After 3 mistakes, your numbers are no longer corrected.' : ''}`, 5500, true);
   });
 }
 async function flushResults() {             // send finished challenge times (kept locally until online)
@@ -2695,7 +2759,7 @@ function buildChallenge() {
   if (!DIFFS[d.level] || !isUnlocked(d.level)) d.level = 'easy';
   const kindOf = DIFFS[d.level].kind;
   const chip = (attr, val, label, on, style = '') => `<button class="chip2${on ? ' on' : ''}" data-${attr}="${val}" style="${style}">${label}</button>`;
-  el.innerHTML = `<div class="prof">${av(name)}<div class="pi"><b>Challenge ${esc(name)}</b><small class="wrap">You both get the same puzzle. Fastest correct finish wins. Hints are off.</small></div></div>
+  el.innerHTML = `<div class="prof">${av(name)}<div class="pi"><b>Challenge ${esc(name)}</b><small class="wrap">You both get the same puzzle. Fastest correct finish wins. Hints are off. After 3 mistakes, the game stops correcting your numbers. A started challenge can’t be restarted.</small></div></div>
     <h3>Kind</h3><div class="chips">${Object.entries(KINDS).map(([k, v]) => chip('kd', k, v.name, kindOf === k)).join('')}</div>
     <h3>Level</h3><div class="chips">${Object.keys(LEVELS).filter(l => isUnlocked(dkey(kindOf, l))).map(l => chip('lv', dkey(kindOf, l), LEVELS[l].name, d.level === dkey(kindOf, l))).join('')}</div>
     <h3>Theme</h3><div class="chips">${Object.entries(SKINS).map(([k, v]) => chip('sk', k, v.name, d.skin === k)).join('')}</div>
@@ -2775,7 +2839,7 @@ $('#resetAsk').addEventListener('click', e => { if (e.target.id === 'resetAsk') 
 let last = performance.now(), tickN = 0, introOn = false;
 setInterval(() => {
   const now = performance.now();
-  if (S && !S.done && !paused && !generating && !introOn && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
+  if (S && !S.done && !paused && !generating && !introOn && $('#limitAsk').hidden && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
     S.elapsed += (now - last) / 1000;
     updateTimer();
     if (++tickN % 5 === 0) persist();
@@ -2805,7 +2869,18 @@ $('#setSheet').addEventListener('click', e => { if (e.target.id === 'setSheet') 
 $('#pBack').addEventListener('click', () => showPage(pageStack.pop() || 'home', true));
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.go)));
 $('#introRow').addEventListener('click', () => { lsSet('sudoku-pwa-intro', lsGet('sudoku-pwa-intro') === false); buildAppearance(); });   // kept per device
-$('#instantRow').addEventListener('click', () => { settings.instant = !settings.instant; persist(); pushCloud(); render(); buildGameplay(); });
+$('#limitOk').addEventListener('click', () => { $('#limitAsk').hidden = true; });
+$('#instantRow').addEventListener('click', () => {
+  settings.instant = !settings.instant;
+  if (S && S.chal && !S.done && !spent()) {                  // in a challenge, wrong numbers revealed by switching this on count as mistakes too
+    if (!settings.instant) S.seen = S.values.slice();
+    else {
+      const seen = S.seen || S.puzzle;
+      S.mistakes += S.values.filter((v, i) => v && v !== S.solution[i] && seen[i] !== v).length;
+      if (spent()) hitLimit(seen);
+    }
+  }
+  persist(); pushCloud(); render(); buildGameplay(); });
 $('#wGuest').addEventListener('click', () => { $('#welcome').hidden = true; });
 $('#wSignup').addEventListener('click', () => { $('#welcome').hidden = true; acctTab = 'signup'; openPanel('account'); });
 $('#wLogin').addEventListener('click', () => { $('#welcome').hidden = true; acctTab = 'login'; openPanel('account'); });
@@ -2898,6 +2973,7 @@ loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(init
 // Every open sheet, the settings panel and every settings sub-page add one history step when the
 // player opens them (always from a tap), so "back" closes the top one instead of leaving the app.
 const BACK_LAYERS = [                       // checked in this order: the top-most layer first
+  ['#limitAsk', () => $('#limitOk').click()],
   ['#boardAsk', () => $('#boardAskNo').click()],
   ['#hintCard', () => $('#hintGot').click()],
   ['#moreSheet', () => $('#moreCancel').click()],
