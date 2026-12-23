@@ -18,28 +18,26 @@
 <style>
 /* ---------- skins ---------- */
 :root,[data-skin="auto"],[data-skin="light"]{
-  --bg:#f4f5f9;--fg:#1c2230;--fg-muted:#6b7386;--surface:#fff;--ink:#1c2230;--muted:#6b7386;--line:#d3d7e2;--line-strong:#2b3242;
-  --accent:#3d5afe;--on-accent:#fff;--peer:#eef1fa;--same:#d5dcf7;--sel:#b9c6f6;--wrong:#d62f33;--wrong-bg:#fde6e6;
-  --given:#1c2230;--user:#3d5afe;--shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);--tshadow:none;
-}
+  --bg:#ecedea;--fg:#3b4150;--fg-muted:#6b7386;--surface:#f8f8f5;--ink:#3b4150;--muted:#6b7386;--line:#dadcd9;--line-strong:#666d7d;
+  --accent:#5a70c8;--on-accent:#fff;--peer:#eceef2;--same:#d5dcf7;--sel:#c5cee9;--wrong:#d62f33;--wrong-bg:#fde6e6;
+  --given:#3b4150;--user:#4a62c4;--shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);--tshadow:none;--deco:1}
 @media (prefers-color-scheme: dark){[data-skin="auto"]{
-  --bg:#101219;--fg:#e6e8ef;--fg-muted:#8a91a3;--surface:#191c25;--ink:#e6e8ef;--muted:#8a91a3;--line:#2c3140;--line-strong:#7d8498;
-  --accent:#8c9eff;--on-accent:#101219;--peer:#1f2436;--same:#2b3460;--sel:#3a4a90;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
-  --given:#e6e8ef;--user:#8c9eff;--shadow:none}}
+  --bg:#171920;--fg:#cdd0da;--fg-muted:#8a91a3;--surface:#20232c;--ink:#cdd0da;--muted:#8a91a3;--line:#323643;--line-strong:#737a8d;
+  --accent:#8b9de0;--on-accent:#101219;--peer:#282c38;--same:#2b3460;--sel:#3b4672;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
+  --given:#cdd0da;--user:#94abeb;--shadow:none;--deco:1}}
 [data-skin="night"]{
-  --bg:#101219;--fg:#e6e8ef;--fg-muted:#8a91a3;--surface:#191c25;--ink:#e6e8ef;--muted:#8a91a3;--line:#2c3140;--line-strong:#7d8498;
-  --accent:#8c9eff;--on-accent:#101219;--peer:#1f2436;--same:#2b3460;--sel:#3a4a90;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
-  --given:#e6e8ef;--user:#8c9eff;--shadow:none;--tshadow:none}
+  --bg:#171920;--fg:#cdd0da;--fg-muted:#8a91a3;--surface:#20232c;--ink:#cdd0da;--muted:#8a91a3;--line:#323643;--line-strong:#737a8d;
+  --accent:#8b9de0;--on-accent:#101219;--peer:#282c38;--same:#2b3460;--sel:#3b4672;--wrong:#ff6b6b;--wrong-bg:#3a1f26;
+  --given:#cdd0da;--user:#94abeb;--shadow:none;--tshadow:none;--deco:1}
 [data-skin="sepia"]{
   --bg:#ece2c6;--fg:#3f3628;--fg-muted:#7a6d56;--surface:#f5ecd4;--ink:#3f3628;--muted:#8a7c63;--line:#ddd0ae;--line-strong:#6b5c43;
   --accent:#9c6a2e;--on-accent:#fbf4e2;--peer:#ece0bf;--same:#e3d09f;--sel:#d8bd80;--wrong:#a4452f;--wrong-bg:#f0d5bd;
   --given:#3f3628;--user:#8c5d22;--shadow:0 1px 2px rgba(80,60,20,.08),0 4px 14px rgba(80,60,20,.08);--tshadow:none}
 [data-skin="borges"]{
-  --bg:#2a170c;--fg:#f4e6c8;--fg-muted:#dcc6a0;--surface:#f6ecd5;--ink:#2e2118;--muted:#8a735a;--line:#ddcaa5;--line-strong:#4a3322;
-  --accent:#8a3b2a;--on-accent:#f8ecd4;--peer:#efe2c4;--same:#e6d0a2;--sel:#dab57c;--wrong:#9c3528;--wrong-bg:#f0d2c0;
-  --given:#2a1d14;--user:#74301f;--shadow:0 6px 22px rgba(10,5,2,.55);--tshadow:0 1px 3px rgba(10,5,2,.9),0 0 14px rgba(10,5,2,.55)}
-[data-skin="borges"] .title{color:#f4e6c8;letter-spacing:.2em;text-transform:uppercase;font-size:18px;font-weight:400}
-[data-skin="borges"] #board{background:linear-gradient(170deg,#f8efdb,#f0e3c5);border:1px solid #4a3322;border-radius:2px;
+  --bg:#2a170c;--fg:#f4e6c8;--fg-muted:#dcc6a0;--surface:#efe4cc;--ink:#2e2118;--muted:#8a735a;--line:#d8c7a5;--line-strong:#4a3322;
+  --accent:#8a3b2a;--on-accent:#f8ecd4;--peer:#e6d8b9;--same:#e6d0a2;--sel:#d8b884;--wrong:#9c3528;--wrong-bg:#f0d2c0;
+  --given:#443325;--user:#8a3f2b;--shadow:0 6px 22px rgba(10,5,2,.55);--tshadow:0 1px 3px rgba(10,5,2,.9),0 0 14px rgba(10,5,2,.55);--deco:0.4}
+[data-skin="borges"] #board{background:#efe4cc;border:1px solid #4a3322;border-radius:2px;
   box-shadow:0 0 0 5px #f3e7cc,0 0 0 6px #6b4c33,0 14px 40px rgba(10,5,2,.65)}
 [data-skin="borges"] .cell.given .v{font-weight:400}
 [data-skin="borges"] .cover{border-radius:2px}
@@ -64,35 +62,34 @@
 [data-skin="borges"] .badge{background:#6b4c33;color:#f6ecd5}
 [data-skin="borges"] .tool.on .badge{background:#8a3b2a}
 [data-skin="nature"]{
-  --bg:#dce9d2;--fg:#1f3a28;--fg-muted:#46664f;--surface:#fbfdf7;--ink:#1f3324;--muted:#6c8471;--line:#d5e3cd;--line-strong:#2f4f39;
-  --accent:#2e7d4f;--on-accent:#fff;--peer:#ecf4e6;--same:#d2e8c8;--sel:#a9d49f;--wrong:#b23a2e;--wrong-bg:#f7dcd5;
-  --given:#1c2f22;--user:#2e7d4f;--shadow:0 1px 2px rgba(20,50,30,.08),0 4px 14px rgba(20,50,30,.1);--tshadow:0 0 6px rgba(240,248,235,.9)}
+  --bg:#dfe5d5;--fg:#35493b;--fg-muted:#46664f;--surface:#f3f4e8;--ink:#35493b;--muted:#6c8471;--line:#d7ddc8;--line-strong:#637a68;
+  --accent:#4b8762;--on-accent:#fff;--peer:#e7ecda;--same:#d2e8c8;--sel:#bcd5ae;--wrong:#b23a2e;--wrong-bg:#f7dcd5;
+  --given:#35493b;--user:#36774f;--shadow:0 1px 2px rgba(20,50,30,.08),0 4px 14px rgba(20,50,30,.1);--tshadow:0 0 6px rgba(240,248,235,.9);--deco:0.35}
 [data-skin="darknature"]{
-  --bg:#0a110d;--fg:#dfe8d6;--fg-muted:#93a693;--surface:#131c16;--ink:#dce6d3;--muted:#7f937f;--line:#243229;--line-strong:#62806a;
-  --accent:#8fd67e;--on-accent:#0a110d;--peer:#19251d;--same:#22372a;--sel:#2d5234;--wrong:#ff6f61;--wrong-bg:#3a1c1a;
-  --given:#e3ecd9;--user:#a3e38f;--shadow:0 6px 24px rgba(0,0,0,.65);--tshadow:0 1px 4px #000}
-[data-skin="darknature"] .sheet,[data-skin="darknature"] .cover,[data-skin="darknature"] #hintCard{background:#111a14}
-[data-skin="darknature"] .title{color:#cfe3c4;text-shadow:0 0 12px rgba(143,214,126,.35),0 1px 3px #000}
+  --bg:#151c18;--fg:#cdd6c8;--fg-muted:#94a294;--surface:#1d2620;--ink:#cdd6c8;--muted:#7f937f;--line:#2f3b33;--line-strong:#6b8371;
+  --accent:#8dbb86;--on-accent:#0a110d;--peer:#232e27;--same:#22372a;--sel:#3a5440;--wrong:#ff6f61;--wrong-bg:#3a1c1a;
+  --given:#cdd6c8;--user:#dcb878;--shadow:none;--tshadow:0 1px 4px #000;--deco:0.3}
+[data-skin="darknature"] .sheet,[data-skin="darknature"] .cover,[data-skin="darknature"] #hintCard{background:#1d2620}
 [data-skin="darknature"] .cell.sel{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 12px rgba(143,214,126,.25)}
 [data-skin="sarajevo"]{
-  --bg:#5d554b;--fg:#f8f1e6;--fg-muted:#e6d9c5;--surface:#f7f0e5;--ink:#2b241e;--muted:#85786a;--line:#e0d4c2;--line-strong:#3b322a;
-  --accent:#b4631f;--on-accent:#fff8f0;--peer:#f0e5d3;--same:#ecd2ad;--sel:#dcab74;--wrong:#b3261e;--wrong-bg:#f5d5cc;
-  --given:#2b241e;--user:#a5561a;--shadow:0 2px 12px rgba(15,10,5,.4);--tshadow:0 1px 3px rgba(15,10,5,.8)}
+  --bg:#5d554b;--fg:#f8f1e6;--fg-muted:#e6d9c5;--surface:#f1e8d8;--ink:#2b241e;--muted:#85786a;--line:#dccfb8;--line-strong:#76654f;
+  --accent:#ad7440;--on-accent:#fff8f0;--peer:#e8dcc6;--same:#ecd2ad;--sel:#dcbc91;--wrong:#b3261e;--wrong-bg:#f5d5cc;
+  --given:#463a2e;--user:#a05a22;--shadow:0 2px 12px rgba(15,10,5,.4);--tshadow:0 1px 3px rgba(15,10,5,.8);--deco:0.35}
 
 [data-skin="deepblue"]{
-  --bg:#0c1a33;--fg:#e4ecfa;--fg-muted:#8fa3c7;--surface:#12254a;--ink:#e4ecfa;--muted:#8fa3c7;--line:#223a66;--line-strong:#7f9fd6;
-  --accent:#5fa8ff;--on-accent:#0c1a33;--peer:#183160;--same:#1f4180;--sel:#2b5bb0;--wrong:#ff7b7b;--wrong-bg:#4a1f33;
-  --given:#e4ecfa;--user:#7fbaff;--shadow:0 2px 10px rgba(0,0,0,.3);--tshadow:none}
+  --bg:#16233a;--fg:#ccd6e6;--fg-muted:#8fa3c7;--surface:#1d2d49;--ink:#ccd6e6;--muted:#8fa3c7;--line:#30435f;--line-strong:#7690b5;
+  --accent:#7fb0de;--on-accent:#0c1a33;--peer:#253859;--same:#1f4180;--sel:#38588c;--wrong:#ff7b7b;--wrong-bg:#4a1f33;
+  --given:#ccd6e6;--user:#8cc4e8;--shadow:none;--tshadow:none;--deco:0.35}
 [data-skin="galaxy"]{
-  --bg:#05060f;--fg:#e8eaff;--fg-muted:#a3a8d6;--surface:rgba(14,17,40,.82);--ink:#e8eaff;--muted:#8b90bf;--line:rgba(110,120,200,.28);--line-strong:#7a84d6;
-  --accent:#ffd36b;--on-accent:#1a1440;--peer:rgba(70,80,170,.25);--same:rgba(130,115,240,.35);--sel:rgba(255,211,107,.1);--wrong:#ff7a7a;--wrong-bg:rgba(255,80,80,.25);
-  --given:#e8eaff;--user:#ffd36b;--shadow:0 6px 24px rgba(0,0,0,.6);--tshadow:0 1px 3px #000}
+  --bg:#141729;--fg:#cdd1e6;--fg-muted:#979dbd;--surface:#1c2038;--ink:#cdd1e6;--muted:#8b90bf;--line:#2f3553;--line-strong:#767db0;
+  --accent:#d8b974;--on-accent:#1a1440;--peer:#252a47;--same:rgba(130,115,240,.35);--sel:#3b4170;--wrong:#ff7a7a;--wrong-bg:rgba(255,80,80,.25);
+  --given:#cdd1e6;--user:#e3c07c;--shadow:none;--tshadow:0 1px 3px #000;--deco:0.3}
 [data-skin="galaxy"] #board{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 [data-skin="galaxy"] .cell.given{background:rgba(255,255,255,.05)}
 [data-skin="galaxy"] .cell.sel{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 12px rgba(255,211,107,.25)}
 .planets .notes span{opacity:.72}
 [data-skin="galaxy"] .cell.given.peer{background:var(--peer)}[data-skin="galaxy"] .cell.given.same{background:var(--same)}[data-skin="galaxy"] .cell.given.sel{background:var(--sel)}
-[data-skin="galaxy"] .sheet,[data-skin="galaxy"] .cover,[data-skin="galaxy"] #hintCard{background:#10132c}
+[data-skin="galaxy"] .sheet,[data-skin="galaxy"] .cover,[data-skin="galaxy"] #hintCard{background:#1c2038}
 [data-skin="galaxy"] .chip,[data-skin="galaxy"] .icon-btn,[data-skin="galaxy"] .tool .ic,[data-skin="galaxy"] #pad button{background:rgba(20,24,56,.85);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 svg.pl{width:1em;height:1em;display:block}
 .planets .cell .v{transform:none}
@@ -101,9 +98,18 @@ svg.pl{width:1em;height:1em;display:block}
 .planets .notes span svg.pl{width:1.05em;height:1.05em}
 .cage{position:absolute;pointer-events:none;border:0 dashed var(--muted);opacity:.85}
 .sum{position:absolute;top:1px;left:2px;z-index:2;font:600 clamp(7px,2.2vw,10px)/1 system-ui,sans-serif;color:var(--ink);background:var(--surface);padding:0 1px;border-radius:2px;pointer-events:none}
-#board.killer .notes{inset:8px 1px 1px 1px}
+/* Notes keep clear of what each kind draws on the board: inside the dashed cage, between the corner circles, inside the arrow ring */
+#board.killer .notes{inset:max(9px,20%) 14% 14% 14%;grid-template-rows:repeat(3,minmax(0,1fr))}
+#board.has-quads .notes,#board.has-arrows .notes{inset:12.5%}
+#board.killer .notes,#board.has-quads .notes,#board.has-arrows .notes{font-size:calc(clamp(8px,2.3vw,12px) * var(--nfs,1));font-weight:600}
+#board.killer .notes{font-size:calc(clamp(7.5px,2.15vw,11.5px) * var(--nfs,1))}
+/* Roman notes are too wide for three columns there: VII and VIII share a row, IX gets its own */
+.roman #board:is(.killer,.has-quads,.has-arrows) .notes{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.roman #board:is(.killer,.has-quads,.has-arrows) .notes span{grid-column:span 2}
+.roman #board:is(.killer,.has-quads,.has-arrows) .notes span:nth-child(n+7){grid-column:span 3}
+.roman #board:is(.killer,.has-quads,.has-arrows) .notes span:nth-child(9){grid-column:span 6}
 #board{position:relative}
-#arrowLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke:var(--muted);stroke-width:.065;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+#arrowLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke:var(--muted);stroke-width:.065;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .board-wrap{--pl:0px;--pt:0px;--pr:0px;--pb:0px;padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 .board-wrap.clued{--pl:24px;--pt:24px;--pr:4px;--pb:4px}
 .board-wrap.clued-all{--pr:24px;--pb:24px}
@@ -124,6 +130,7 @@ svg.pl{width:1em;height:1em;display:block}
 .diff .lock{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
 /* settings panel */
 .panel-ov{justify-content:flex-end;align-items:stretch}
+@media (min-width:441px){.panel-ov{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}   /* the clock is stopped, so the board can't be read beside the panel */
 .panel{width:100%;max-width:440px;height:100%;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;
   box-shadow:-10px 0 40px rgba(0,0,0,.35);animation:slidein .22s ease-out}
 @keyframes slidein{from{transform:translateX(40px);opacity:.4}}
@@ -261,13 +268,12 @@ svg.pl{width:1em;height:1em;display:block}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
 body{overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-#deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-size:auto}
+#deco{opacity:var(--deco,1);position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-size:auto}
 #deco svg{position:absolute;left:0;bottom:0;width:100%}
 [data-skin="borges"] #deco svg{filter:blur(.6px) saturate(.9)}
 .app{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100vh;min-height:100dvh;
   padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-weight:700;font-size:22px;letter-spacing:.01em;text-shadow:var(--tshadow)}
 .chip{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:999px;
   font-weight:600;font-size:14px;box-shadow:var(--shadow)}
 .icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
@@ -287,9 +293,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cell.given .v{color:var(--given);font-weight:700}
 .cell.peer{background:var(--peer)}
 .cell.same{background:var(--same)}
+@supports (background:color-mix(in srgb,red,blue)){[data-skin]{--hit:color-mix(in srgb,var(--accent) 30%,var(--surface))}[data-skin="borges"]{--hit:#e2bd7c;--hitline:#8a5a1e}}
 .cell.wrong{background:var(--wrong-bg)}
 .cell.wrong .v{color:var(--wrong)}
 .cell.sel{background:var(--sel)}
+/* the other cells with the selected number: tinted with the theme's accent and outlined, so they stand out */
+#board .cell.same:not(.sel):not(.wrong){background:var(--hit,var(--same));--halo:var(--hit,var(--same));box-shadow:inset 0 0 0 1.5px var(--hitline,var(--accent))}
+#board .cell.sel{box-shadow:inset 0 0 0 3px var(--hitline,var(--accent))}
 /* Arrow puzzles: numbers and notes sit above the arrows, with a soft outline in the cell's own colour */
 #board{isolation:isolate}
 .cell .v{position:relative;z-index:2}
@@ -313,8 +323,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #hintCard p{margin:0 0 8px;font-size:14px;line-height:1.4}
 #hintCard .row{display:flex;gap:8px}
 #hintCard .row button{flex:1;margin:0;padding-top:10px;padding-bottom:10px}
-.notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+.notes{position:absolute;inset:3px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
   place-items:center;font-size:calc(clamp(8px,2.5vw,12px) * var(--nfs,1));color:var(--muted);line-height:1}
+@supports (color:color-mix(in srgb,red,blue)){.notes{color:color-mix(in srgb,var(--ink) 75%,var(--muted))}}
 .roman .cell .v,.roman .notes span,.roman #pad button{letter-spacing:-.03em;white-space:nowrap}
 .roman .cell.given .v{font-weight:700}
 .notes span.hl{color:var(--accent);font-weight:700}
@@ -407,7 +418,6 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 <div class="app">
   <header>
     <button class="chip" id="newBtn">New game</button>
-    <div class="title">Sudoku</div>
     <button class="icon-btn" id="setBtn" aria-label="Settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -1328,11 +1338,11 @@ function drawArrows() {
     for (const a of S.arrows) {
       const pts = [a.c, ...a.path];
       const dx0 = x(pts[1]) - x(a.c), dy0 = y(pts[1]) - y(a.c), L0 = Math.hypot(dx0, dy0);
-      let d = `M${(x(a.c) + dx0 / L0 * .36).toFixed(3)} ${(y(a.c) + dy0 / L0 * .36).toFixed(3)}`;
+      let d = `M${(x(a.c) + dx0 / L0 * .44).toFixed(3)} ${(y(a.c) + dy0 / L0 * .44).toFixed(3)}`;
       for (const p of a.path) d += `L${x(p)} ${y(p)}`;
       const l = a.path[a.path.length - 1], pr = pts[pts.length - 2], dx = x(l) - x(pr), dy = y(l) - y(pr), L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
       const hx = x(l) - ux * .22 - uy * .16, hy = y(l) - uy * .22 + ux * .16, kx = x(l) - ux * .22 + uy * .16, ky = y(l) - uy * .22 - ux * .16;
-      g += `<circle cx="${x(a.c)}" cy="${y(a.c)}" r=".36"/><path d="${d}"/><path d="M${hx.toFixed(3)} ${hy.toFixed(3)}L${x(l)} ${y(l)}L${kx.toFixed(3)} ${ky.toFixed(3)}"/>`;
+      g += `<circle cx="${x(a.c)}" cy="${y(a.c)}" r=".44"/><path d="${d}"/><path d="M${hx.toFixed(3)} ${hy.toFixed(3)}L${x(l)} ${y(l)}L${kx.toFixed(3)} ${ky.toFixed(3)}"/>`;
     }
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.id = 'arrowLayer'; svg.setAttribute('viewBox', '0 0 9 9'); svg.innerHTML = g; boardEl.append(svg);
@@ -1385,6 +1395,7 @@ function setupCages() {
 
 function drawQuads() {
   let layer = $('#quadLayer');
+  boardEl.classList.toggle('has-quads', !!(S && S.quads));
   if (!S || !S.quads) { if (layer) layer.remove(); return; }
   if (!layer) { layer = document.createElement('div'); layer.id = 'quadLayer'; boardEl.append(layer); }
   const mode = glyphMode(), key = mode + S.quads.map(q => q.p).join(',');
@@ -2732,7 +2743,7 @@ $('#resetAsk').addEventListener('click', e => { if (e.target.id === 'resetAsk') 
 let last = performance.now(), tickN = 0;
 setInterval(() => {
   const now = performance.now();
-  if (S && !S.done && !paused && !generating && !document.hidden && $('#newSheet').hidden) {
+  if (S && !S.done && !paused && !generating && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
     S.elapsed += (now - last) / 1000;
     updateTimer();
     if (++tickN % 5 === 0) persist();
