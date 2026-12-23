@@ -1238,7 +1238,11 @@ const storeKey = () => (user ? KEY + ':' + user.uid : KEY);
 let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], savedGone = {}, pendingResults = [], savedAt = 0, resetAt = 0;
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 // skin 'auto' = Light or Night, following the phone's setting.
-const curSkin = () => (S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
+// A challenge board keeps the sender's theme and numbers, also after it's finished, until another game starts
+// or the player picks their own look while viewing the finished board.
+const chalLook = () => (S && S.chal && !(S.done && S.chal.own) ? S.chal : null);
+const ownLook = () => { if (S && S.chal && S.done) S.chal.own = true; };
+const curSkin = () => (chalLook() && SKINS[S.chal.skin] ? S.chal.skin : skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
 // Brings data from older versions up to date: old one-level variants become that kind's Medium.
 function migrateData(d) {
   if (!d) return d;
@@ -1471,10 +1475,10 @@ function toast(msg, ms = 1800, guide) {
 }
 
 // ---------- appearance ----------
-function fontKey() { const f = S && S.chal && !S.done ? S.chal.font : font; return f === 'auto' || !FONTS[f] ? SKINS[curSkin()].font : f; }
+function fontKey() { const f = chalLook() ? S.chal.font : font; return f === 'auto' || !FONTS[f] ? SKINS[curSkin()].font : f; }
 function applyAppearance() {
   const root = document.documentElement;
-  root.dataset.skin = S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin;   // a challenge uses the sender's theme
+  root.dataset.skin = chalLook() && SKINS[S.chal.skin] ? S.chal.skin : skin;   // a challenge uses the sender's theme
   const f = FONTS[fontKey()];
   root.style.setProperty('--font', f.css);
   root.style.setProperty('--fs', f.fs || 1);
@@ -1507,7 +1511,7 @@ function buildAppearance() {
     const pv = b.querySelector('.pv');
     if (a.thumbBg) pv.style.background = a.thumbBg;
     pv.innerHTML = (a.thumbDeco || '') + `<div class="mini" style="background:var(--surface);color:var(--user);border:2px solid var(--line-strong);font-family:${FONTS[sk.font].css.replace(/"/g, "'")}">5</div>`;
-    b.addEventListener('click', () => { skin = k; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
+    b.addEventListener('click', () => { skin = k; ownLook(); applyAppearance(); persist(); pushCloud(); buildAppearance(); });
     sl.append(b);
   }
   const fl = $('#fontList'); fl.innerHTML = '';
@@ -1516,7 +1520,7 @@ function buildAppearance() {
     const b = document.createElement('button');
     b.className = 'font' + (k === font ? ' on' : '');
     b.innerHTML = `<b style="font-family:${f.css.replace(/"/g, "'")}">${f.sample || '1 2 3 Aa'}</b><small>${k === 'auto' ? 'Theme default · ' + FONTS[SKINS[cs].font].name : f.name}</small>`;
-    b.addEventListener('click', () => { font = k; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
+    b.addEventListener('click', () => { font = k; ownLook(); applyAppearance(); persist(); pushCloud(); buildAppearance(); });
     fl.append(b);
   }
 }
@@ -1856,7 +1860,6 @@ function checkWin() {
   if (S.chal) {                                    // challenge: the time goes to the challenge, not to level stats
     pendingResults.push({ id: S.chal.id, t, m: settings.instant ? S.mistakes : null });
     persist(); render(); flushResults().then(() => refreshSocial(true));
-    setTimeout(applyAppearance, 500);             // back to the player's own theme and font
     $('#wTime').textContent = fmt(t); $('#wMist').textContent = settings.instant ? S.mistakes : '–'; $('#wBest').textContent = '–';
     $('#winSub').textContent = `Challenge vs ${S.chal.vs} · the result appears in Settings → Friends once you’ve both finished.`;
     setTimeout(() => { $('#winSheet').hidden = false; }, 450);
@@ -2744,7 +2747,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', persist);
 darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) buildAppearance(); });
-$('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
+$('#autoRow').addEventListener('click', () => { ownLook(); skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
 
 // ---------- controls ----------
 $('#newBtn').addEventListener('click', openNew);
