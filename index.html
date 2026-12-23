@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Sudoku</title>
 <meta name="claude:search" content="A mobile Sudoku puzzle game that works offline. Players fill a 9x9 grid using a number pad, pencil notes, undo, erase and hints, across five difficulty levels with a timer and mistake counter. Themes include a brown library look, a green landscape with trees and a river, and Sarajevo cobblestones, with a choice of fonts. A number-placement logic puzzle.">
-<meta name="description" content="Offline Sudoku with themes, fonts, notes, hints and five difficulty levels.">
+<meta name="description" content="Offline Sudoku with six kinds of puzzles, five levels each, themes, fonts, notes and hints.">
 <meta name="theme-color" id="themeColor" content="#f4f5f9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,6 +67,13 @@
   --bg:#dce9d2;--fg:#1f3a28;--fg-muted:#46664f;--surface:#fbfdf7;--ink:#1f3324;--muted:#6c8471;--line:#d5e3cd;--line-strong:#2f4f39;
   --accent:#2e7d4f;--on-accent:#fff;--peer:#ecf4e6;--same:#d2e8c8;--sel:#a9d49f;--wrong:#b23a2e;--wrong-bg:#f7dcd5;
   --given:#1c2f22;--user:#2e7d4f;--shadow:0 1px 2px rgba(20,50,30,.08),0 4px 14px rgba(20,50,30,.1);--tshadow:0 0 6px rgba(240,248,235,.9)}
+[data-skin="darknature"]{
+  --bg:#0a110d;--fg:#dfe8d6;--fg-muted:#93a693;--surface:#131c16;--ink:#dce6d3;--muted:#7f937f;--line:#243229;--line-strong:#62806a;
+  --accent:#8fd67e;--on-accent:#0a110d;--peer:#19251d;--same:#22372a;--sel:#2d5234;--wrong:#ff6f61;--wrong-bg:#3a1c1a;
+  --given:#e3ecd9;--user:#a3e38f;--shadow:0 6px 24px rgba(0,0,0,.65);--tshadow:0 1px 4px #000}
+[data-skin="darknature"] .sheet,[data-skin="darknature"] .cover,[data-skin="darknature"] #hintCard{background:#111a14}
+[data-skin="darknature"] .title{color:#cfe3c4;text-shadow:0 0 12px rgba(143,214,126,.35),0 1px 3px #000}
+[data-skin="darknature"] .cell.sel{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 12px rgba(143,214,126,.25)}
 [data-skin="sarajevo"]{
   --bg:#5d554b;--fg:#f8f1e6;--fg-muted:#e6d9c5;--surface:#f7f0e5;--ink:#2b241e;--muted:#85786a;--line:#e0d4c2;--line-strong:#3b322a;
   --accent:#b4631f;--on-accent:#fff8f0;--peer:#f0e5d3;--same:#ecd2ad;--sel:#dcab74;--wrong:#b3261e;--wrong-bg:#f5d5cc;
@@ -234,6 +241,8 @@ svg.pl{width:1em;height:1em;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip2{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px}
 .chip2.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.kinds{gap:6px;margin:2px 0 4px}.kinds .chip2{padding:7px 12px;font-size:13px}
+.kind-note{margin:6px 2px 4px;font-size:13px;color:var(--muted)}
 .vs-head{display:flex;align-items:center;justify-content:space-around;margin:4px 0 16px}
 .vs-head>div{display:flex;flex-direction:column;align-items:center;gap:6px}
 .prof .pi small.wrap{white-space:normal}
@@ -433,7 +442,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 <div class="overlay" id="newSheet" hidden>
   <div class="sheet">
     <h2>New game</h2>
-    <p>Pick a difficulty. Every puzzle has exactly one solution.</p>
+    <p>Pick a kind of sudoku and a level. Every puzzle has exactly one solution.</p>
     <div class="diffs" id="diffList"></div>
     <button class="ghost" id="cancelNew">Cancel</button>
   </div>
@@ -465,7 +474,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
       <section data-page="help" hidden><div class="hs"><h4>The basics</h4>
         <p>Fill every row, every column and every 3×3 box with the numbers 1 to 9, each exactly once. Tap a cell, then tap a number.</p>
         <p><b>Notes</b> lets you write small candidate numbers in a cell. <b>Undo</b> takes back your last move, <b>Erase</b> clears a cell, and <b>Hint</b> shows you the next logical step: it highlights a square, marks the numbers that prove it and explains why, for example “this is the only place a 7 fits in this box”. Tap <b>Fill it in</b> to place the number, or <b>Got it</b> to place it yourself. If you made a mistake, the hint points that out first. Select a square before tapping Hint to ask about that square. The pause button stops the clock.</p>
-        <p>Easy and Medium are open from the start. Win 3 games on a level to unlock the next one. Quadruples, Arrow, Sandwich and X-Sums unlock after 5 Killer wins.</p></div>
+        <p>Every kind of sudoku (Classic, Killer, Quadruples, Arrow, Sandwich and X-Sums) has five levels: Easy, Medium, Hard, Master and Expert. Easy and Medium are open from the start. Each kind unlocks its own harder levels: win 3 Medium games of a kind to open its Hard level, 3 Hard games to open Master, and 5 Master games to open Expert.</p></div>
       <div class="hs"><h4>Killer</h4>
         <p>Dashed cages show a small sum in their corner. The numbers inside a cage must add up to that sum, and a number can't repeat inside a cage.</p>
         <div class="ex"><div class="exc cage3"><b class="cs">12</b><i>3</i><i>4</i><i>5</i></div><span class="exn">3 + 4 + 5 = 12</span></div></div>
@@ -482,7 +491,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
         <p>Look at the first number from the side with the clue, and call it X. The first X numbers from that side add up to the clue.</p>
         <div class="ex"><div class="exr"><em>11</em><div class="exc"><i class="m">3</i><i class="m">2</i><i class="m">6</i><i class="">1</i><i class="">4</i><i class="">5</i><i class="">7</i><i class="">8</i><i class="">9</i></div></div><span class="exn">First number is 3, so 3 + 2 + 6 = 11</span></div></div>
       <div class="hs"><h4>Galaxy theme</h4>
-        <p>In the Galaxy theme the numbers become the Sun and the planets in order: Sun = 1, Mercury = 2, Venus = 3, Earth = 4, Mars = 5, Jupiter = 6, Saturn = 7, Uranus = 8, Neptune = 9.</p></div>
+        <p>In the Galaxy theme the numbers become the Sun and the planets in order: Sun = 1, Mercury = 2, Venus = 3, Earth = 4, Mars = 5, Jupiter = 6, Saturn = 7, Uranus = 8, Neptune = 9. Planets are used in Classic sudoku only; Killer, Arrow and the other kinds show normal numbers, because their sums and clues need them.</p></div>
       <div class="hs contact"><h4>Need more help?</h4>
         <p>Questions, ideas, or found a bug? Write to:</p>
         <a class="mail" href="mailto:hanan.zulum@gmail.com?subject=Sudoku">hanan.zulum@gmail.com</a></div></section>
@@ -572,19 +581,31 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 const $ = s => document.querySelector(s);
 
 /*GEN*/
-// score = number of guesses a backtracking solver needs; higher means harder.
-const DIFFS = {
-  easy:   { name: 'Easy',   clues: 40, min: 0,   max: 2,   ms: 150,  note: 'Relaxed' },
-  medium: { name: 'Medium', clues: 32, min: 1,   max: 12,  ms: 200,  note: 'A little thinking' },
-  hard:   { name: 'Hard',   clues: 27, min: 12,  max: 60,  ms: 300,  note: 'Notes help' },
-  expert: { name: 'Expert', clues: 17, min: 60,  max: 250, ms: 500,  note: 'Few clues' },
-  master: { name: 'Master', clues: 17, min: 400, max: 1e9, ms: 1500, note: 'Hardest we can find' },
-  killer: { name: 'Killer', killer: true, note: 'Math sudoku: cages add up to their sum' },
-  quad:     { name: 'Quadruples', quad: true, after: 'killer', wins: 5, note: 'Circles name numbers in the 4 cells around them' },
-  arrow:    { name: 'Arrow', arrow: true, after: 'killer', wins: 5, note: 'Digits on an arrow add up to its circle' },
-  sandwich: { name: 'Sandwich', sandwich: true, after: 'killer', wins: 5, note: 'Sum of the digits between 1 and 9' },
-  xsum:     { name: 'X-Sums', xsum: true, after: 'killer', wins: 5, note: 'First digit X: the first X digits add up' },
+// Every kind of sudoku has the same five levels. Each kind unlocks its own levels:
+// Hard after 3 Medium wins, Master after 3 Hard wins, Expert after 5 Master wins (of that kind).
+// Classic: score = number of guesses a backtracking solver needs (higher = harder) and clues = givens.
+// Other kinds: keep = how many givens stay on the board; Master and Expert are worked out in generate().
+const LEVELS = {
+  easy:   { name: 'Easy',   clues: 40, min: 0,   max: 2,   ms: 150,  keep: 40, note: 'Relaxed' },
+  medium: { name: 'Medium', clues: 32, min: 1,   max: 12,  ms: 200,  keep: 32, note: 'A little thinking' },
+  hard:   { name: 'Hard',   clues: 27, min: 12,  max: 60,  ms: 300,  keep: 25, note: 'Notes help', after: 'medium', wins: 3 },
+  master: { name: 'Master', clues: 17, min: 60,  max: 250, ms: 500,  keep: 0,  note: 'Few clues', after: 'hard', wins: 3 },
+  expert: { name: 'Expert', clues: 17, min: 400, max: 1e9, ms: 1500, keep: 0,  note: 'Hardest we can find', after: 'master', wins: 5 },
 };
+const KINDS = {
+  classic:  { name: 'Classic',    note: 'Every row, column and box holds each number once' },
+  killer:   { name: 'Killer',     note: 'Math sudoku: cages add up to their sum' },
+  quad:     { name: 'Quadruples', note: 'Circles name numbers in the 4 cells around them' },
+  arrow:    { name: 'Arrow',      note: 'Digits on an arrow add up to its circle' },
+  sandwich: { name: 'Sandwich',   note: 'Sum of the digits between 1 and 9' },
+  xsum:     { name: 'X-Sums',     note: 'First digit X: the first X digits add up' },
+};
+const dkey = (kind, level) => kind === 'classic' ? level : kind + '-' + level;
+const DIFFS = {};
+for (const [kk, K] of Object.entries(KINDS)) for (const [lk, L] of Object.entries(LEVELS))
+  DIFFS[dkey(kk, lk)] = Object.assign({}, L, { kind: kk, level: lk, name: `${K.name} ${L.name}` });
+// Older versions had one level per variant ('killer', 'quad', ...): those count as that kind's Medium.
+const normKey = k => DIFFS[k] ? k : KINDS[k] ? k + '-medium' : k;
 const R = [], C = [], B = [];
 for (let i = 0; i < 81; i++) { R[i] = (i / 9) | 0; C[i] = i % 9; B[i] = ((R[i] / 3) | 0) * 3 + ((C[i] / 3) | 0); }
 const PEERS = [];
@@ -640,12 +661,20 @@ function makePuzzle(target) {
 
 // Keeps generating until a puzzle lands in the difficulty's score band, or time runs out (then keeps the closest).
 async function generate(diff) {
-  const d = DIFFS[diff], t0 = Date.now();
-  if (d.killer) return makeKiller();
-  if (d.quad) return makeQuadruples();
-  if (d.arrow) return makeArrow();
-  if (d.sandwich) return Object.assign(makeSandwich(), { lineType: 'sandwich' });
-  if (d.xsum) return Object.assign(makeXSums(), { lineType: 'xsum' });
+  const d = DIFFS[normKey(diff)] || DIFFS.easy, t0 = Date.now();
+  if (d.kind !== 'classic') {
+    // Make the hardest version (as few givens as the clues allow), then give back givens for easier levels.
+    // Master sits halfway between Hard and that minimum, so the levels stay spaced out for every kind.
+    const g = d.kind === 'killer' ? makeKiller() : d.kind === 'quad' ? makeQuadruples() : d.kind === 'arrow' ? makeArrow()
+      : d.kind === 'sandwich' ? Object.assign(makeSandwich(), { lineType: 'sandwich' }) : Object.assign(makeXSums(), { lineType: 'xsum' });
+    const have = g.puzzle.filter(v => v).length, hard = LEVELS.hard.keep;
+    const target = d.level === 'expert' ? have : d.level === 'master' ? Math.round((have + hard) / 2) : Math.max(d.keep, have);
+    for (const i of shuffle([...Array(81).keys()])) {
+      if (g.puzzle.filter(v => v).length >= target) break;
+      if (!g.puzzle[i]) g.puzzle[i] = g.solution[i];
+    }
+    return g;
+  }
   let best = null, bestDist = Infinity, lastYield = Date.now();
   do {
     const p = makePuzzle(d.clues);
@@ -719,11 +748,13 @@ function searchK(grid, K, limit, maxNodes) {
   })();
   return aborted ? limit : count;     // too slow to prove unique => treat as not unique
 }
-function makeKiller() {
+function makeKiller(keepN = 0) {
   const solution = search(new Array(81).fill(0), 1, true).first, K = makeCages(solution), puzzle = solution.slice();
+  let filled = 81;
   for (const i of shuffle([...Array(81).keys()])) {
+    if (filled <= keepN) break;
     const keep = puzzle[i]; puzzle[i] = 0;
-    if (searchK(puzzle, K, 2, 60000) !== 1) puzzle[i] = keep;
+    if (searchK(puzzle, K, 2, 60000) !== 1) puzzle[i] = keep; else filled--;
   }
   return { puzzle, solution, cage: K.cage, sums: K.sums, score: 0 };
 }
@@ -778,11 +809,13 @@ function searchQ(grid, Q, limit, maxNodes) {
   })();
   return aborted ? limit : count;
 }
-function makeQuadruples() {
+function makeQuadruples(keepN = 0) {
   const solution = search(new Array(81).fill(0), 1, true).first, quads = makeQuads(solution, 20), puzzle = solution.slice();
+  let filled = 81;
   for (const i of shuffle([...Array(81).keys()])) {
+    if (filled <= keepN) break;
     const keep = puzzle[i]; puzzle[i] = 0;
-    if (searchQ(puzzle, quads, 2, 40000) !== 1) puzzle[i] = keep;
+    if (searchQ(puzzle, quads, 2, 40000) !== 1) puzzle[i] = keep; else filled--;
   }
   return { puzzle, solution, quads, score: 0 };
 }
@@ -816,11 +849,13 @@ function searchC(grid, cons, limit, maxNodes) {
   })();
   return aborted ? limit : count;
 }
-function strip(solution, cons, maxNodes) {          // remove givens while the solution stays unique
+function strip(solution, cons, maxNodes, keepN = 0) {   // remove givens while the solution stays unique, down to keepN
   const puzzle = solution.slice();
+  let filled = 81;
   for (const i of shuffle([...Array(81).keys()])) {
+    if (filled <= keepN) break;
     const keep = puzzle[i]; puzzle[i] = 0;
-    if (searchC(puzzle, cons, 2, maxNodes) !== 1) puzzle[i] = keep;
+    if (searchC(puzzle, cons, 2, maxNodes) !== 1) puzzle[i] = keep; else filled--;
   }
   return puzzle;
 }
@@ -835,7 +870,7 @@ function arrowCon(a) {
     return V ? (s + e <= V && s + 9 * e >= V) : s + e <= 9;
   } };
 }
-function makeArrow() {
+function makeArrow(keepN = 0) {
   const solution = search(new Array(81).fill(0), 1, true).first, used = new Set(), arrows = [];
   const near = i => { const a = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const r = R[i] + dr, c = C[i] + dc; if (r >= 0 && r < 9 && c >= 0 && c < 9) a.push(r * 9 + c); } return a; };
   for (let tries = 0; tries < 400 && arrows.length < 11; tries++) {
@@ -850,7 +885,7 @@ function makeArrow() {
     if (s !== V || path.length < 2) continue;
     arrows.push({ c, path }); used.add(c); path.forEach(p => used.add(p));
   }
-  const puzzle = strip(solution, arrows.map(arrowCon), 30000);
+  const puzzle = strip(solution, arrows.map(arrowCon), 30000, keepN);
   return { puzzle, solution, arrows, score: 0 };
 }
 
@@ -865,14 +900,14 @@ function sandwichCon(cells, S) {
     return e === 0 ? s === S : (s + LO[e] <= S && s + HI[e] >= S);
   } };
 }
-function makeSandwich() {
+function makeSandwich(keepN = 0) {
   const solution = search(new Array(81).fill(0), 1, true).first, lines = [];
   for (let k = 0; k < 18; k++) {
     const cells = LINE(k), p1 = cells.findIndex(i => solution[i] === 1), p9 = cells.findIndex(i => solution[i] === 9);
     let s = 0; for (let j = Math.min(p1, p9) + 1; j < Math.max(p1, p9); j++) s += solution[cells[j]];
     lines.push({ k, side: k < 9 ? 'L' : 'T', sum: s });
   }
-  const puzzle = strip(solution, lines.map(l => sandwichCon(LINE(l.k), l.sum)), 30000);
+  const puzzle = strip(solution, lines.map(l => sandwichCon(LINE(l.k), l.sum)), 30000, keepN);
   return { puzzle, solution, lines, score: 0 };
 }
 
@@ -886,7 +921,7 @@ function xsumCon(cells, S) {
   } };
 }
 const XS_CELLS = l => { const c = LINE(l.k); return (l.side === 'R' || l.side === 'B') ? c.slice().reverse() : c; };
-function makeXSums() {
+function makeXSums(keepN = 0) {
   const solution = search(new Array(81).fill(0), 1, true).first, all = [];
   for (let k = 0; k < 18; k++) for (const side of k < 9 ? ['L', 'R'] : ['T', 'B']) {
     const l = { k, side }, cells = XS_CELLS(l), X = solution[cells[0]];
@@ -894,7 +929,7 @@ function makeXSums() {
     l.sum = s; all.push(l);
   }
   const lines = shuffle(all).slice(0, 22);
-  const puzzle = strip(solution, lines.map(l => xsumCon(XS_CELLS(l), l.sum)), 30000);
+  const puzzle = strip(solution, lines.map(l => xsumCon(XS_CELLS(l), l.sum)), 30000, keepN);
   return { puzzle, solution, lines, score: 0 };
 }
 /*ENDVARIANTS*/
@@ -1009,6 +1044,64 @@ function landscapeSvg(h) {
     + `<path d="M268 240 C276 218 318 198 400 192 V240z" fill="#93bb7f"/>${near}</svg>`;
 }
 
+// Dark Nature: a haunted forest by night: a pale moon, bats, fog, a dark river, crooked bare trees and eyes in the bushes.
+function deadTree(x, y, h, rnd, c) {
+  let d = '';
+  const br = (x0, y0, len, ang, w, depth) => {
+    const x2 = x0 + Math.cos(ang) * len, y2 = y0 + Math.sin(ang) * len;
+    const mx = (x0 + x2) / 2 + (rnd() - .5) * len * .35, my = (y0 + y2) / 2 + (rnd() - .5) * len * .35;
+    d += `<path d="M${f1(x0)} ${f1(y0)}Q${f1(mx)} ${f1(my)} ${f1(x2)} ${f1(y2)}" stroke-width="${f1(w)}"/>`;
+    if (depth <= 0 || w < .7) return;
+    const n = rnd() < .45 ? 3 : 2;
+    for (let i = 0; i < n; i++) br(x2, y2, len * (.58 + rnd() * .22), ang + (i - (n - 1) / 2) * (.55 + rnd() * .35) + (rnd() - .5) * .3, w * .6, depth - 1);
+  };
+  br(x, y, h * .36, -Math.PI / 2 + (rnd() - .5) * .35, h * .075, 5);
+  const t = h * .075;
+  return `<g stroke="${c}" stroke-linecap="round" fill="none">${d}</g><path d="M${f1(x - t * 2.4)} ${f1(y + 2)}Q${f1(x - t * .6)} ${f1(y - t)} ${f1(x - t * .4)} ${f1(y - t * 3)}H${f1(x + t * .4)}Q${f1(x + t * .6)} ${f1(y - t)} ${f1(x + t * 2.6)} ${f1(y + 2)}Z" fill="${c}"/>`;
+}
+function darkPine(x, y, h, c) {
+  const w = h * .36;
+  return `<path d="M${f1(x)} ${f1(y - h)}L${f1(x - w * .45)} ${f1(y - h * .55)}H${f1(x - w * .25)}L${f1(x - w * .8)} ${f1(y - h * .22)}H${f1(x - w * .45)}L${f1(x - w)} ${f1(y)}H${f1(x + w)}L${f1(x + w * .45)} ${f1(y - h * .22)}H${f1(x + w * .8)}L${f1(x + w * .25)} ${f1(y - h * .55)}H${f1(x + w * .45)}Z" fill="${c}"/>`;
+}
+function darkNatureScene(thumb) {
+  const W = 400, H = 860, rnd = rng(13);
+  let stars = '';
+  for (let i = 0; i < 70; i++) stars += `<circle cx="${f1(rnd() * W)}" cy="${f1(rnd() * 420)}" r="${f1(.3 + rnd() * .8)}" fill="#dfe8d6" opacity="${f1(.15 + rnd() * .45)}"/>`;
+  const bat = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 2C-2-1-5-2-9-1-7 0-7 2-8 3-5 2-3 3-2 4L0 3 2 4C3 3 5 2 8 3 7 2 7 0 9-1 5-2 2-1 0 2Z" fill="#050806"/>`;
+  let far = '', mid = '';
+  for (let x = -6; x < 410; x += 6 + rnd() * 10) far += darkPine(x, 600 + Math.sin(x / 50) * 10, 26 + rnd() * 26, '#1b2a21');
+  for (let x = -10; x < 410; x += 12 + rnd() * 16) mid += darkPine(x, 668 + Math.sin(x / 33) * 8, 40 + rnd() * 34, '#111c15');
+  let eyes = '';
+  for (const [x, y, c] of [[64, 778, '#e8d66a'], [352, 760, '#9fe08a'], [212, 826, '#e8d66a'], [128, 842, '#ff8a5a']]) eyes += `<g filter="url(#dnGlow)" fill="${c}"><ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.5"/><ellipse cx="${x + 9}" cy="${y}" rx="2.6" ry="1.5"/></g>`;
+  let flies = '';
+  for (let i = 0; i < 34; i++) flies += `<circle cx="${f1(rnd() * W)}" cy="${f1(560 + rnd() * 290)}" r="${f1(.8 + rnd() * 1.3)}" fill="#c9f59a" opacity="${f1(.35 + rnd() * .6)}" filter="url(#dnGlow)"/>`;
+  let bushes = '';
+  for (let x = -20; x < 420; x += 26 + rnd() * 20) bushes += `<ellipse cx="${f1(x)}" cy="${f1(800 + rnd() * 40)}" rx="${f1(26 + rnd() * 22)}" ry="${f1(16 + rnd() * 14)}" fill="#070c09"/>`;
+  return `<svg viewBox="${thumb ? '40 560 320 200' : `0 0 ${W} ${H}`}" preserveAspectRatio="xMidYMid slice" style="top:0;height:100%"><defs>`
+    + `<linearGradient id="dnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a0b"/><stop offset=".55" stop-color="#0e1813"/><stop offset="1" stop-color="#0a120d"/></linearGradient>`
+    + `<radialGradient id="dnHalo"><stop offset=".45" stop-color="#d8f0c8" stop-opacity=".25"/><stop offset="1" stop-color="#d8f0c8" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="dnMoon" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f4f8ea"/><stop offset=".75" stop-color="#cfdcc0"/><stop offset="1" stop-color="#a9b99c"/></radialGradient>`
+    + `<radialGradient id="dnFog"><stop offset="0" stop-color="#c8dcc0" stop-opacity=".16"/><stop offset="1" stop-color="#c8dcc0" stop-opacity="0"/></radialGradient>`
+    + `<linearGradient id="dnRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2c2a"/><stop offset="1" stop-color="#0c1514"/></linearGradient>`
+    + `<filter id="dnGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+    + `<rect width="${W}" height="${H}" fill="url(#dnSky)"/>${stars}`
+    + `<circle cx="292" cy="150" r="120" fill="url(#dnHalo)"/><circle cx="292" cy="150" r="48" fill="url(#dnMoon)"/>`
+    + `<circle cx="276" cy="138" r="7" fill="#b9c8ab" opacity=".5"/><circle cx="305" cy="167" r="10" fill="#b9c8ab" opacity=".4"/><circle cx="309" cy="131" r="4" fill="#b9c8ab" opacity=".5"/>`
+    + `<path d="M180 160C220 150 250 158 290 152S370 140 410 150" stroke="#0a110e" stroke-width="7" stroke-linecap="round" opacity=".75" fill="none"/>`
+    + `<path d="M210 182C250 176 290 184 330 176S380 170 404 176" stroke="#0a110e" stroke-width="4" stroke-linecap="round" opacity=".6" fill="none"/>`
+    + bat(236, 96, 1.6) + bat(338, 228, 1.1) + bat(206, 214, .9) + bat(362, 92, .8)
+    + `<path d="M0 590C70 560 140 572 200 584C270 556 340 560 400 578V860H0z" fill="#142019"/>${far}`
+    + `<ellipse cx="120" cy="610" rx="220" ry="26" fill="url(#dnFog)"/><ellipse cx="320" cy="628" rx="200" ry="22" fill="url(#dnFog)"/>`
+    + `<path d="M0 650C80 630 150 640 220 652C290 634 350 632 400 644V860H0z" fill="#0f1912"/>${mid}`
+    + `<path d="M232 652C222 680 260 700 240 728C218 758 170 776 150 860H272C280 800 316 772 304 738C292 706 254 690 250 652Z" fill="url(#dnRiver)"/>`
+    + `<path d="M246 676h10M238 700h18M244 728h14M226 756h22M210 790h26M196 826h30" stroke="#d8f0c8" stroke-width="2" stroke-linecap="round" opacity=".35"/>`
+    + `<ellipse cx="200" cy="700" rx="260" ry="30" fill="url(#dnFog)"/>`
+    + `<path d="M0 760C60 740 120 748 168 766C158 800 150 830 146 860H0z" fill="#0a110c"/><path d="M286 860C292 812 330 772 400 760V860z" fill="#0a110c"/>`
+    + deadTree(40, 800, 300, rnd, '#050806') + deadTree(372, 786, 270, rnd, '#050806') + deadTree(150, 742, 120, rnd, '#0a100c')
+    + bushes + eyes + flies
+    + `<ellipse cx="200" cy="845" rx="300" ry="34" fill="url(#dnFog)"/></svg>`;
+}
+
 // Sarajevo: kaldrma, river stones laid in rows.
 function kaldrmaTile() {
   const rnd = rng(23), W = 180, H = 180, rowH = 15;
@@ -1054,6 +1147,8 @@ const I = {
   sebilj: '<path d="M12 2v2"/><path d="M6.5 10c0-3.3 2.5-5.8 5.5-5.8s5.5 2.5 5.5 5.8"/><path d="M4.5 10h15"/><path d="M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/><path d="M4 18h16v3.5H4z"/>',
   golub: '<circle cx="16.5" cy="6.3" r="2"/><path d="M18.5 6.2l2.2.8-2.2.7"/><path d="M15 8.2C11 9 6 11.5 3.5 17c3.2.3 6.3-.4 9-2 3-1.7 4.6-4 4.3-6.6"/><path d="M8 12.6c2 .8 4 .6 6-.8"/><path d="M3.5 17 2 20l3-1.5"/><path d="M11.5 16.2V19.5M14 14.8v4.7"/>',
   dzezva: '<path d="M6.5 9h9"/><path d="M7.3 9 5.5 20.5h11L14.7 9"/><path d="M6.5 9 4 7.3"/><path d="M15.2 10.8l6-3"/><path d="M9.5 5.6c0-1 1-1.3 1-2.3M12.5 5.6c0-1 1-1.3 1-2.3"/>',
+  lantern: '<path d="M10 3.5h4M12 3.5V5"/><path d="M8.5 5h7l1.5 3h-10z"/><path d="M8 8v9.5a1.5 1.5 0 0 0 1.5 1.5h5a1.5 1.5 0 0 0 1.5-1.5V8"/><path d="M12 10.8c1.4 1.5 1.4 3.2 0 4.3-1.4-1.1-1.4-2.8 0-4.3z"/><path d="M7 21h10"/>',
+  feather: '<path d="M20 4c-7 .3-12 4.5-12.5 12.5C15.5 16 19.7 11 20 4z"/><path d="M4 20l9.5-9.5M9.5 14.5h3.5M12 12V9.5"/>',
   star: '<path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/>',
 };
 
@@ -1064,8 +1159,9 @@ const SKINS = {
   deepblue: { name: 'Deep Blue', sub: 'Dark blue',         font: 'system',   icons: {} },
   borges:   { name: 'Borges Library', sub: 'Old shelves',   font: 'garamond', icons: { undo: 'hourglass', notes: 'quill', hint: 'book' } },
   nature:   { name: 'Nature',   sub: 'Forest and river',   font: 'fraunces', icons: { erase: 'drop', notes: 'leaf', hint: 'tree' } },
+  darknature: { name: 'Dark Nature', sub: 'Haunted forest', font: 'fraunces', icons: { erase: 'drop', notes: 'feather', hint: 'lantern' } },
   sarajevo: { name: 'Sarajevo', sub: 'Kaldrma',            font: 'josefin',  icons: { undo: 'sahatKula', erase: 'sebilj', notes: 'golub', hint: 'dzezva' } },
-  galaxy:   { name: 'Galaxy',   sub: 'Planets for numbers', font: 'grotesk', planets: true, icons: { hint: 'star' } },
+  galaxy:   { name: 'Galaxy',   sub: 'Planets for numbers in Classic', font: 'grotesk', planets: true, icons: { hint: 'star' } },
 };
 const DEFAULT_ICONS = { undo: 'undo', erase: 'erase', notes: 'pencil', hint: 'bulb' };
 const FONTS = {
@@ -1096,7 +1192,9 @@ const PLANETS = ['',
   '<circle cx="10" cy="10" r="6" fill="#86d3dc"/><ellipse cx="10" cy="10" rx="1.6" ry="8.6" fill="none" stroke="#c2eef3" stroke-width="1" transform="rotate(12 10 10)"/>',
   '<circle cx="10" cy="10" r="6" fill="#3a56cf"/><path d="M5.3 8.5c2.5.8 6.5.8 9.4-.2" stroke="#7b90ea" stroke-width="1" fill="none"/><ellipse cx="8" cy="11.6" rx="1.4" ry=".8" fill="#22359a"/>',
 ].map(x => x && `<svg class="pl" viewBox="0 0 20 20" aria-hidden="true">${x}</svg>`);
-function glyphMode() { return SKINS[curSkin()].planets ? 'planets' : (FONTS[fontKey()].glyphs || 'digits'); }
+const classicGame = () => !S || !(S.cage || S.quads || S.arrows || S.lines);
+// Galaxy draws planets instead of numbers, but only in Classic: the other kinds need real numbers for their sums and clues.
+function glyphMode() { return SKINS[curSkin()].planets && classicGame() ? 'planets' : (FONTS[fontKey()].glyphs || 'digits'); }
 function setGlyph(el, v) {
   const mode = glyphMode(), key = mode + v;
   if (el._g === key) return;
@@ -1118,6 +1216,8 @@ function skinArt(key) {
     a.bg = 'linear-gradient(#e8f1df, #d6e6cb 55%, #cfe2c2)';
     a.deco = landscapeSvg('min(34vh, 320px)');
     a.thumbBg = a.bg; a.thumbDeco = landscapeSvg('100%');
+  } else if (key === 'darknature') {
+    a.bg = '#0a110d'; a.deco = darkNatureScene(); a.thumbBg = a.bg; a.thumbDeco = darkNatureScene(true).replace(/id="dn|url\(#dn/g, m => m + 'T');
   } else if (key === 'galaxy') {
     a.bg = '#05060f'; a.deco = galaxyScene(); a.thumbBg = a.bg; a.thumbDeco = a.deco;
   } else if (key === 'sarajevo') {
@@ -1134,12 +1234,26 @@ const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let user = lsGet(LAST_USER);                       // signed-in account {uid, email, name} or null for guest
 const storeKey = () => (user ? KEY + ':' + user.uid : KEY);
-let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], pendingResults = [], savedAt = 0, resetAt = 0;
+let S = null, stats = {}, skin = 'auto', font = 'auto', settings = { instant: true }, hist = [], saved = [], savedGone = {}, pendingResults = [], savedAt = 0, resetAt = 0;
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 // skin 'auto' = Light or Night, following the phone's setting.
 const curSkin = () => (S && S.chal && !S.done && SKINS[S.chal.skin] ? S.chal.skin : skin === 'auto' ? (darkMQ.matches ? 'night' : 'light') : skin);
+// Brings data from older versions up to date: old one-level variants become that kind's Medium.
+function migrateData(d) {
+  if (!d) return d;
+  if (d.stats) for (const k of Object.keys(d.stats)) {
+    const nk = normKey(k); if (nk === k) continue;
+    const a = d.stats[k] || {}, b = d.stats[nk] || {}, bests = [a.best, b.best].filter(x => x != null);
+    d.stats[nk] = { played: (a.played || 0) + (b.played || 0), won: (a.won || 0) + (b.won || 0), best: bests.length ? Math.min(...bests) : null };
+    delete d.stats[k];
+  }
+  if (Array.isArray(d.hist)) d.hist.forEach(h => { if (h) h.k = normKey(h.k); });
+  if (d.game && d.game.diff) d.game.diff = normKey(d.game.diff);
+  if (Array.isArray(d.saved)) d.saved.forEach(e => { if (e && e.game && e.game.diff) e.game.diff = normKey(e.game.diff); });
+  return d;
+}
 function applyData(d) {
-  d = d || {};
+  d = migrateData(d || {});
   S = d.game && d.game.puzzle ? d.game : null;
   if (S && !S.history) S.history = [];
   stats = d.stats || {};
@@ -1152,9 +1266,10 @@ function applyData(d) {
   saved = Array.isArray(d.saved) ? d.saved.filter(e => e && e.game && e.game.puzzle) : [];
   pendingResults = Array.isArray(d.pendingResults) ? d.pendingResults : [];
   savedAt = d.savedAt || 0;
+  savedGone = d.savedGone && typeof d.savedGone === 'object' ? d.savedGone : {};
   resetAt = d.resetAt || 0;
 }
-const snapshotData = () => ({ game: S, stats, skin, font, settings, hist, saved, pendingResults, savedAt, resetAt });
+const snapshotData = () => ({ game: S, stats, skin, font, settings, hist, saved, savedGone, pendingResults, savedAt, resetAt });
 function persist() { savedAt = Date.now(); lsSet(storeKey(), snapshotData()); }
 applyData(lsGet(storeKey()));
 
@@ -1314,7 +1429,7 @@ function render() {
   }
   for (let v = 1; v <= 9; v++) {
     setGlyph(padBtns[v].querySelector('.n'), v);
-    padBtns[v].setAttribute('aria-label', SKINS[curSkin()].planets ? PLANET_NAMES[v] : String(v));
+    padBtns[v].setAttribute('aria-label', glyphMode() === 'planets' ? PLANET_NAMES[v] : String(v));
     padBtns[v].querySelector('small').textContent = 9 - counts[v];
     padBtns[v].classList.toggle('done', counts[v] >= 9);
   }
@@ -1322,7 +1437,7 @@ function render() {
   pad.classList.toggle('notes-mode', notesMode);
   $('#notesBtn').classList.toggle('on', notesMode);
   $('#notesBadge').textContent = notesMode ? 'ON' : 'OFF';
-  $('#diffLabel').innerHTML = `<b>${DIFFS[S.diff].name}</b>${S.chal ? ` · vs ${esc(S.chal.vs)}` : ''}`;
+  $('#diffLabel').innerHTML = `<b>${(DIFFS[S.diff] || {}).name || ''}</b>${S.chal ? ` · vs ${esc(S.chal.vs)}` : ''}`;
   $('#mistWrap').innerHTML = settings.instant ? `Mistakes <b id="mistakes">${S.mistakes}</b>` : 'Mistakes <b>off</b>';
   $('#pauseCover').hidden = !paused;
   $('#pauseIc').innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M9 6v12M15 6v12"/>';
@@ -1350,7 +1465,7 @@ function applyAppearance() {
   root.style.setProperty('--nfs', f.nfs || f.fs || 1);
   root.style.setProperty('--pfs', f.pfs || f.fs || 1);
   root.style.setProperty('--dy', f.dy || '0');
-  const planets = !!SKINS[curSkin()].planets;
+  const planets = glyphMode() === 'planets';
   root.classList.toggle('roman', !!f.roman && !planets);
   root.classList.toggle('planets', planets);
   if (planets) { root.style.setProperty('--fs', 1); root.style.setProperty('--nfs', 1); root.style.setProperty('--pfs', .95); }
@@ -1446,7 +1561,7 @@ function dname(d) {                     // a number the way the player sees it o
 const theName = d => (glyphMode() === 'planets' ? '' : 'the ') + dname(d);
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const aName = d => glyphMode() === 'planets' ? dname(d) : (glyphMode() === 'digits' && d === 8 ? 'an ' : 'a ') + dname(d);
-const manyName = d => glyphMode() === 'planets' ? PLANET_NAMES[d] + 's' : dname(d) + 's';
+const manyName = d => glyphMode() === 'planets' ? dname(d) + ' planets' : dname(d) + 's';
 const listNames = ds => ds.length < 2 ? ds.map(dname).join('') : ds.slice(0, -1).map(dname).join(', ') + ' or ' + dname(ds[ds.length - 1]);
 const andNames = ds => ds.length < 2 ? ds.map(dname).join('') : ds.slice(0, -1).map(dname).join(', ') + ' and ' + dname(ds[ds.length - 1]);
 const bitsOf = m => { const a = []; for (let d = 1; d <= 9; d++) if (m & (1 << d)) a.push(d); return a; };
@@ -1738,14 +1853,14 @@ function checkWin() {
   hist.push({ d: Date.now(), k: S.diff, t, m: settings.instant ? S.mistakes : null });
   if (hist.length > 400) hist = hist.slice(-400);
   if (!UNLOCK_ALL) {
-    const opened = ORDER.filter(k => { const [need, n] = unlockRule(k); return ORDER.indexOf(k) > 1 && need === S.diff && st.won === n; });
+    const opened = ORDER.filter(k => { const r = unlockRule(k); return r && r[0] === S.diff && st.won === r[1]; });
     if (opened.length) setTimeout(() => toast(`Unlocked: ${opened.map(k => DIFFS[k].name).join(', ')}!`, 3500), 900);
   }
   persist(); render(); pushCloud();
   $('#wTime').textContent = fmt(t);
   $('#wMist').textContent = settings.instant ? S.mistakes : '–';
   $('#wBest').textContent = fmt(st.best);
-  $('#winSub').textContent = DIFFS[S.diff].name + (isBest ? ' · New best time!' : '') + (S.hints ? ` · ${S.hints} hint${S.hints > 1 ? 's' : ''}` : '');
+  $('#winSub').textContent = (DIFFS[S.diff] || {}).name + (isBest ? ' · New best time!' : '') + (S.hints ? ` · ${S.hints} hint${S.hints > 1 ? 's' : ''}` : '');
   setTimeout(() => { $('#winSheet').hidden = false; }, 450);
 }
 
@@ -1753,7 +1868,9 @@ async function newGame(diff) {
   if (generating) return;
   generating = true;
   $('#newSheet').hidden = true; $('#winSheet').hidden = true;
-  $('#loadingText').textContent = diff === 'master' ? 'Searching for a really tough one…' : diff === 'killer' ? 'Building the cages…' : diff === 'quad' ? 'Placing the circles…' : DIFFS[diff].after ? 'Building the puzzle…' : 'Generating puzzle…';
+  const kind = DIFFS[diff].kind;
+  $('#loadingText').textContent = kind === 'killer' ? 'Building the cages…' : kind === 'quad' ? 'Placing the circles…' : kind !== 'classic' ? 'Building the puzzle…'
+    : DIFFS[diff].level === 'expert' ? 'Searching for a really tough one…' : 'Generating puzzle…';
   $('#loading').hidden = false;
   await new Promise(r => setTimeout(r, 30));
   const gen = await generate(diff), { puzzle, solution } = gen;
@@ -1772,27 +1889,38 @@ async function newGame(diff) {
   const tips = { arrow: 'Arrow: the digits along each arrow add up to the digit in its circle.',
     sandwich: 'Sandwich: each outside number is the sum of the digits between the 1 and the 9 in that row or column.',
     xsum: 'X-Sums: if the first digit from that side is X, the first X digits add up to the outside number.' };
-  if (tips[diff]) toast(tips[diff], 6000);
+  if (tips[kind]) toast(tips[kind], 6000);
 }
-// Easy and Medium are open from the start; each later level opens after 3 wins on the level before it. In an embedded preview (e.g. the claude.ai page) everything is open for testing.
-const WINS_TO_UNLOCK = 3;
+// Easy and Medium are open from the start for every kind; Hard, Master and Expert open per kind (see LEVELS).
+// In an embedded preview (e.g. the claude.ai page) everything is open for testing.
 let UNLOCK_ALL = false;
 try { UNLOCK_ALL = window.self !== window.top; } catch (e) { UNLOCK_ALL = true; }
 const ORDER = Object.keys(DIFFS);
-function unlockRule(k) {                              // [level that must be won, how many wins]
+function unlockRule(k) {                              // [level that must be won, how many wins], or null when open from the start
   const d = DIFFS[k];
-  return d.after ? [d.after, d.wins] : [ORDER[ORDER.indexOf(k) - 1], WINS_TO_UNLOCK];
+  return d && d.after ? [dkey(d.kind, d.after), d.wins] : null;
 }
 function isUnlocked(k) {
-  if (UNLOCK_ALL || ORDER.indexOf(k) <= 1) return true;   // Easy and Medium start open
-  const [need, n] = unlockRule(k);
-  return ((stats[need] || {}).won || 0) >= n;
+  if (UNLOCK_ALL) return true;
+  const r = unlockRule(k);
+  return !r || ((stats[r[0]] || {}).won || 0) >= r[1];
 }
+let newKind = null;
 function openNew() {
   $('#winSheet').hidden = true;
   const list = $('#diffList'); list.innerHTML = '';
+  if (!KINDS[newKind]) newKind = S && DIFFS[S.diff] ? DIFFS[S.diff].kind : 'classic';
   if (UNLOCK_ALL) { const n = document.createElement('div'); n.className = 'test-note'; n.textContent = 'Test mode: all levels are unlocked here.'; list.append(n); }
-  for (const [k, d] of Object.entries(DIFFS)) {
+  const tabs = document.createElement('div'); tabs.className = 'chips kinds';
+  for (const [kk, K] of Object.entries(KINDS)) {
+    const t = document.createElement('button'); t.className = 'chip2' + (kk === newKind ? ' on' : ''); t.textContent = K.name;
+    t.addEventListener('click', () => { newKind = kk; openNew(); });
+    tabs.append(t);
+  }
+  const kn = document.createElement('p'); kn.className = 'kind-note'; kn.textContent = KINDS[newKind].note;
+  list.append(tabs, kn);
+  for (const lk of Object.keys(LEVELS)) {
+    const k = dkey(newKind, lk), d = Object.assign({}, DIFFS[k], { name: LEVELS[lk].name });
     const st = stats[k], open = isUnlocked(k);
     const b = document.createElement('button');
     b.className = 'diff' + (open ? '' : ' locked');
@@ -1945,6 +2073,7 @@ async function onAuth(u) {
   if (openFriendsOnLoad) { openFriendsOnLoad = false; openPanel('friends'); }
 }
 function mergeData(local, remote) {
+  local = migrateData(local || {}); remote = migrateData(remote || {});
   const lr = local.resetAt || 0, rr = remote.resetAt || 0;
   if (rr > lr) local = Object.assign({}, local, { stats: {}, hist: (local.hist || []).filter(e => e.d > rr) });
   if (lr > rr) remote = Object.assign({}, remote, { stats: {}, hist: (remote.hist || []).filter(e => e.d > lr) });
@@ -1959,9 +2088,26 @@ function mergeData(local, remote) {
   const seen = new Set(), h = [];
   for (const e of [...(local.hist || []), ...(remote.hist || [])]) { const id = e.d + e.k; if (!seen.has(id)) { seen.add(id); h.push(e); } }
   out.hist = h.sort((x, y) => x.d - y.d).slice(-400);
-  if ((remote.savedAt || 0) > (local.savedAt || 0)) {      // the newer device wins for preferences and the game in progress
-    out.game = remote.game || null; out.skin = remote.skin; out.font = remote.font; out.settings = remote.settings; out.saved = remote.saved || []; out.savedAt = remote.savedAt;
+  const remoteNewer = (remote.savedAt || 0) > (local.savedAt || 0);
+  if (remoteNewer) {      // the device used most recently wins for preferences and the game in progress
+    out.game = remote.game || null; out.skin = remote.skin; out.font = remote.font; out.settings = remote.settings; out.savedAt = remote.savedAt;
   }
+  // Saved games from every device are kept together. A game resumed or deleted on one device is remembered
+  // (savedGone), so it doesn't come back from another device. Records older than 90 days are dropped.
+  const gone = {}, cutoff = Date.now() - 90 * 864e5;
+  for (const g of [local.savedGone || {}, remote.savedGone || {}]) for (const [id, t] of Object.entries(g)) if (t > cutoff && !(gone[id] > t)) gone[id] = t;
+  const byId = new Map();
+  for (const e of [...(local.saved || []), ...(remote.saved || [])]) if (e && e.id && e.game && e.game.puzzle && !gone[e.id] && !byId.has(e.id)) byId.set(e.id, e);
+  // The unfinished game on the other device isn't thrown away: it becomes a saved game.
+  const other = remoteNewer ? local.game : remote.game, otherAt = remoteNewer ? local.savedAt : remote.savedAt;
+  if (hasProgress(other) && !(out.game && out.game.puzzle && out.game.puzzle.join('') === other.puzzle.join('')) && !other.chal) {
+    let h = 0; for (const c of other.puzzle.join('')) h = (h * 31 + c.charCodeAt(0)) | 0;
+    const id = 'g' + (h >>> 0).toString(36);
+    if (!gone[id] && !byId.has(id) && ![...byId.values()].some(e => e.game.puzzle.join('') === other.puzzle.join('')))
+      byId.set(id, { id, at: otherAt || Date.now(), game: Object.assign({}, other, { history: [] }) });
+  }
+  out.saved = [...byId.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, MAX_SAVED);
+  out.savedGone = gone;
   return out;
 }
 async function pullCloud() {
@@ -1970,9 +2116,12 @@ async function pullCloud() {
     const snap = await FB.getDoc(FB.doc(db, 'players', user.uid));
     if (snap.exists()) {
       const remote = JSON.parse(snap.data().data || '{}');
-      persist();
+      lsSet(storeKey(), snapshotData());          // save without marking this device as the newest, so the account's data can win
+      const before = S && S.puzzle ? S.puzzle.join('') : '', hadProgress = hasProgress(S);
       const merged = mergeData(snapshotData(), remote);
       applyData(merged); lsSet(storeKey(), merged);
+      if (S && S.puzzle && before && S.puzzle.join('') !== before)
+        toast(hadProgress ? 'Continuing the game from your other device. The game you had here is in Settings → Saved games.' : 'Continuing the game from your other device.', 5000);
       sel = -1; applyAppearance(); setupCages(); render(); updateTimer();
       if (!S) openNew();
     }
@@ -1986,6 +2135,15 @@ function pushCloud(now) {
     if (!navigator.onLine) return;
     syncState = 'saving';
     try {
+      try {                                        // first take in saved games and stats that other devices added meanwhile
+        const snap = await FB.getDoc(FB.doc(db, 'players', user.uid));
+        if (snap.exists()) {
+          const m = mergeData(snapshotData(), JSON.parse(snap.data().data || '{}'));
+          saved = m.saved; savedGone = m.savedGone; stats = m.stats; hist = m.hist; resetAt = m.resetAt;
+          lsSet(storeKey(), snapshotData());
+          if (!$('#setSheet').hidden && curPage === 'saved') buildSaved();
+        }
+      } catch (e) { console.warn(e); }
       const d = snapshotData();
       const game = d.game ? Object.assign({}, d.game, { history: [] }) : null;   // undo history stays on the device
       const savedLite = (d.saved || []).map(e => Object.assign({}, e, { game: Object.assign({}, e.game, { history: [] }) }));
@@ -2118,7 +2276,7 @@ function saveCurrent() {
 function resumeSaved(id) {
   const e = saved.find(x => x.id === id); if (!e) return;
   askThen(() => {
-    saved = saved.filter(x => x.id !== id);
+    saved = saved.filter(x => x.id !== id); savedGone[id] = Date.now();
     S = Object.assign({ history: [] }, e.game);
     sel = -1; paused = false; notesMode = false;
     persist(); pushCloud();
@@ -2154,10 +2312,10 @@ function buildSaved() {
     }).join('');
   el.querySelectorAll('.sv-open').forEach(b => b.addEventListener('click', () => resumeSaved(b.dataset.id)));
   el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => armDelete(b, 'Delete?', () => {
-    saved = saved.filter(x => x.id !== b.dataset.del); persist(); pushCloud(); buildSaved(); toast('Saved game deleted');
+    saved = saved.filter(x => x.id !== b.dataset.del); savedGone[b.dataset.del] = Date.now(); persist(); pushCloud(); buildSaved(); toast('Saved game deleted');
   })));
   $('#delAll').addEventListener('click', e => armDelete(e.currentTarget, 'Tap again to delete all', () => {
-    saved = []; persist(); pushCloud(); buildSaved(); toast('All saved games deleted');
+    saved.forEach(x => { savedGone[x.id] = Date.now(); }); saved = []; persist(); pushCloud(); buildSaved(); toast('All saved games deleted');
   }));
 }
 
@@ -2321,7 +2479,7 @@ async function sendChallenge(d) {
 function playChallenge(c) {
   askThen(() => {
     const P = JSON.parse(c.puzzle);
-    S = { diff: P.diff, puzzle: P.puzzle, solution: P.solution, cage: P.cage, sums: P.sums, quads: P.quads, arrows: P.arrows, lines: P.lines, lineType: P.lineType,
+    S = { diff: normKey(P.diff), puzzle: P.puzzle, solution: P.solution, cage: P.cage, sums: P.sums, quads: P.quads, arrows: P.arrows, lines: P.lines, lineType: P.lineType,
       values: P.puzzle.slice(), notes: new Array(81).fill(0), mistakes: 0, hints: 0, elapsed: 0, done: false, history: [],
       chal: { id: c.id, skin: c.skin, font: c.font, vs: otherOf(c).name } };
     sel = -1; paused = false; notesMode = false;
@@ -2446,12 +2604,18 @@ function buildFriend() {
   const w = done.filter(c => c.winner === user.uid).length, l = done.length - w;
   let rows = `<div class="lv hd vs"><span>Level</span><span>You</span><span>${esc(name)}</span></div>`;
   let myLead = 0, theirLead = 0;
+  const theirs = {};                                   // their summary, with keys from older versions brought up to date
+  for (const [k, v] of Object.entries(p.summary || {})) { const nk = normKey(k), o = theirs[nk]; theirs[nk] = !o ? v : { best: [o.best, v.best].filter(x => x != null).sort((x, y) => x - y)[0] ?? null }; }
+  let anyRow = false;
   for (const [k, d] of Object.entries(DIFFS)) {
-    const a = (stats[k] || {}).best, b = (p.summary && p.summary[k] || {}).best;
+    const a = (stats[k] || {}).best, b = (theirs[k] || {}).best;
+    if (a == null && b == null) continue;
+    anyRow = true;
     const win = a != null && (b == null || a < b) ? 'a' : b != null && (a == null || b < a) ? 'b' : '';
     if (win === 'a') myLead++; if (win === 'b') theirLead++;
     rows += `<div class="lv vs"><span>${d.name}</span><span class="${win === 'a' ? 'lead' : ''}">${a != null ? fmt(a) : '–'}</span><span class="${win === 'b' ? 'lead' : ''}">${b != null ? fmt(b) : '–'}</span></div>`;
   }
+  if (!anyRow) rows += '<p class="note">No best times yet. Finish a puzzle to compare.</p>';
   const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
   let bars = '', max = 1; const per = [];
   for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dayKey(d); const a = hist.filter(h => dayKey(h.d) === k).length, b = (p.recent || []).filter(h => dayKey(h.d) === k).length; per.push([d, a, b]); max = Math.max(max, a, b); }
@@ -2465,13 +2629,17 @@ function buildFriend() {
 }
 function buildChallenge() {
   const d = chalDraft, el = $('#chalBody'), name = socialName(d.to);
+  if (!DIFFS[d.level] || !isUnlocked(d.level)) d.level = 'easy';
+  const kindOf = DIFFS[d.level].kind;
   const chip = (attr, val, label, on, style = '') => `<button class="chip2${on ? ' on' : ''}" data-${attr}="${val}" style="${style}">${label}</button>`;
   el.innerHTML = `<div class="prof">${av(name)}<div class="pi"><b>Challenge ${esc(name)}</b><small class="wrap">You both get the same puzzle. Fastest correct finish wins. Hints are off.</small></div></div>
-    <h3>Level</h3><div class="chips">${Object.entries(DIFFS).filter(([k]) => isUnlocked(k)).map(([k, v]) => chip('lv', k, v.name, d.level === k)).join('')}</div>
+    <h3>Kind</h3><div class="chips">${Object.entries(KINDS).map(([k, v]) => chip('kd', k, v.name, kindOf === k)).join('')}</div>
+    <h3>Level</h3><div class="chips">${Object.keys(LEVELS).filter(l => isUnlocked(dkey(kindOf, l))).map(l => chip('lv', dkey(kindOf, l), LEVELS[l].name, d.level === dkey(kindOf, l))).join('')}</div>
     <h3>Theme</h3><div class="chips">${Object.entries(SKINS).map(([k, v]) => chip('sk', k, v.name, d.skin === k)).join('')}</div>
     <h3>Font</h3><div class="chips">${chip('ft', 'auto', 'Theme default', d.font === 'auto')}${Object.entries(FONTS).map(([k, v]) => chip('ft', k, v.name, d.font === k, `font-family:${v.css.replace(/"/g, "'")}`)).join('')}</div>
     <div class="err" id="chalMsg"></div>
     <button class="primary" style="width:100%" id="chalSend">Send challenge</button>`;
+  el.querySelectorAll('[data-kd]').forEach(b => b.addEventListener('click', () => { const keep = DIFFS[d.level].level, k = dkey(b.dataset.kd, keep); d.level = isUnlocked(k) ? k : dkey(b.dataset.kd, 'easy'); buildChallenge(); }));
   el.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => { d.level = b.dataset.lv; buildChallenge(); }));
   el.querySelectorAll('[data-sk]').forEach(b => b.addEventListener('click', () => { d.skin = b.dataset.sk; buildChallenge(); }));
   el.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => { d.font = b.dataset.ft; buildChallenge(); }));
@@ -2489,6 +2657,7 @@ function buildChallenge() {
 }
 
 // ---------- progress board ----------
+let progKind = null;
 function buildProgress() {
   const won = hist.length, played = Object.values(stats).reduce((a, s) => a + (s.played || 0), 0);
   const total = hist.reduce((a, h) => a + (h.t || 0), 0);
@@ -2501,8 +2670,11 @@ function buildProgress() {
   let bars = '', max = 1; const per = [];
   for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const n = hist.filter(h => dayKey(h.d) === dayKey(d)).length; per.push([d, n]); max = Math.max(max, n); }
   for (const [d, n] of per) bars += `<div><i class="${n ? '' : 'z'}" style="height:${n ? Math.max(8, n / max * 100) : 2}%"></i><small>${d.getDate()}</small></div>`;
-  let rows = '<div class="lv hd"><span>Level</span><span>Won</span><span>Best</span><span>Average</span></div>';
-  for (const [k, d] of Object.entries(DIFFS)) {
+  if (!KINDS[progKind]) progKind = S && DIFFS[S.diff] ? DIFFS[S.diff].kind : 'classic';
+  let rows = `<div class="chips kinds">${Object.entries(KINDS).map(([k, v]) => `<button class="chip2${k === progKind ? ' on' : ''}" data-pk="${k}">${v.name}</button>`).join('')}</div>`
+    + '<div class="lv hd"><span>Level</span><span>Won</span><span>Best</span><span>Average</span></div>';
+  for (const lk of Object.keys(LEVELS)) {
+    const k = dkey(progKind, lk), d = LEVELS[lk];
     const st = stats[k] || {}, mine = hist.filter(h => h.k === k), avg = mine.length ? mine.reduce((a, h) => a + h.t, 0) / mine.length : null;
     const open = isUnlocked(k);
     rows += `<div class="lv${open ? '' : ' lock'}"><span>${open ? '' : '🔒 '}${d.name}</span><span>${st.won || 0}/${st.played || 0}</span><span>${st.best != null ? fmt(st.best) : '–'}</span><span>${avg != null ? fmt(avg) : '–'}</span></div>`;
@@ -2519,6 +2691,7 @@ function buildProgress() {
     <h3>Recent games</h3>${recent}
     <h3>Start over</h3><p class="note" style="margin-top:-4px">Clear your games won, best times, history and day streak. Levels you unlocked will be locked again.</p>
     <button class="btn danger" id="resetBtn">Clear stats and progress</button>`;
+  $('#progBody').querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => { progKind = b.dataset.pk; buildProgress(); }));
   $('#resetBtn').addEventListener('click', () => {
     $('#resetText').textContent = 'This deletes your games won, best times, history and day streak, and locks the levels you unlocked again. '
       + (user ? 'It is also cleared from your account on every device. ' : '') + 'Your current game, saved games and settings are kept. This can’t be undone.';
@@ -2546,7 +2719,12 @@ setInterval(() => {
   }
   last = now;
 }, 1000);
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { persist(); pushCloud(true); } });
+let lastPull = Date.now();
+document.addEventListener('visibilitychange', () => {
+  last = performance.now();
+  if (document.hidden) { persist(); pushCloud(true); }
+  else if (user && FB && Date.now() - lastPull > 20000 && !generating) { lastPull = Date.now(); pullCloud(); }   // back in the app: bring in what you did on other devices
+});
 window.addEventListener('pagehide', persist);
 darkMQ.addEventListener?.('change', () => { applyAppearance(); if (!$('#setSheet').hidden) buildAppearance(); });
 $('#autoRow').addEventListener('click', () => { skin = skin === 'auto' ? curSkin() : 'auto'; applyAppearance(); persist(); pushCloud(); buildAppearance(); });
