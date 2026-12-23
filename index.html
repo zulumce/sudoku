@@ -411,9 +411,37 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
 #pad{margin-bottom:auto}
 @media (min-height:700px){.app>header{margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* opening animation of the installed app */
+#intro{position:fixed;inset:0;z-index:99;overflow:hidden;background:#5c1221;touch-action:none}
+#intro[hidden]{display:none}
+#intro i{position:absolute;box-sizing:border-box;width:14px;height:14px;border-radius:2.5px;background:#f5eedc}
+#intro i.y{background:#ffc75c;border:2px solid transparent;overflow:hidden;z-index:2}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true" hidden></div>
+<script>
+// Opening animation, part 1: runs before the game loads, so the red start screen continues without a flash.
+// Only when the installed app is opened fresh; not after a reload, from a notification, with reduced motion, or when switched off.
+(() => {
+  try {
+    const app = navigator.standalone || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+    const again = sessionStorage.getItem('sudoku-intro-seen');
+    sessionStorage.setItem('sudoku-intro-seen', '1');
+    if (!app || again || document.hidden || /[?&]open=/.test(location.search) || localStorage.getItem('sudoku-pwa-intro') === 'false'
+      || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+    const el = document.getElementById('intro');
+    for (let k = 0; k < 9; k++) {               // the nine squares of the app icon
+      const sq = document.createElement('i'); if (k === 2) sq.className = 'y';
+      sq.style.left = `calc(50% + ${(k % 3 - 1) * 22.3 - 7}px)`; sq.style.top = `calc(50% + ${((k / 3 | 0) - 1) * 22.3 - 7}px)`;
+      el.append(sq);
+    }
+    el.hidden = false;
+    document.getElementById('themeColor').content = '#5c1221';
+    setTimeout(() => el.remove(), 6000);        // safety net: it can never stay over the game
+  } catch (e) {}
+})();
+</script>
 <div id="deco" aria-hidden="true"></div>
 <div class="app">
   <header>
@@ -471,6 +499,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--accent);o
       <section data-page="account" hidden><div id="acctBody"></div></section>
       <section data-page="appearance" hidden><h3>Theme</h3>
       <button class="auto-row" id="autoRow"><span><b>Match phone</b><small>Switches between Light and Night with your phone's setting</small></span><span class="sw"></span></button>
+      <button class="auto-row" id="introRow"><span><b>Opening animation</b><small>Plays when you open the installed app</small></span><span class="sw"></span></button>
       <div class="skins" id="skinList"></div>
       <h3>Font</h3>
       <div class="fonts" id="fontList"></div></section>
@@ -1487,6 +1516,8 @@ function toast(msg, ms = 1800, guide) {
 
 // ---------- appearance ----------
 function fontKey() { const f = chalLook() ? S.chal.font : font; return f === 'auto' || !FONTS[f] ? SKINS[curSkin()].font : f; }
+let introRed = false;            // the clock bar stays red while the opening animation is red
+function setBarColor() { $('#themeColor').content = introRed ? '#5c1221' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f4f5f9'; }
 function applyAppearance() {
   const root = document.documentElement;
   root.dataset.skin = chalLook() && SKINS[S.chal.skin] ? S.chal.skin : skin;   // a challenge uses the sender's theme
@@ -1506,11 +1537,12 @@ function applyAppearance() {
   deco.innerHTML = a.deco;
   const icons = Object.assign({}, DEFAULT_ICONS, SKINS[cs].icons);
   for (const k of ['undo', 'erase', 'notes', 'hint']) $('#ic-' + k).innerHTML = I[icons[k]];
-  $('#themeColor').content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#f4f5f9';
+  setBarColor();
 }
 function buildAppearance() {
   const cs = curSkin();
   $('#autoRow').classList.toggle('on', skin === 'auto');
+  $('#introRow').classList.toggle('on', lsGet('sudoku-pwa-intro') !== false);
   const sl = $('#skinList'); sl.innerHTML = '';
   for (const [k, sk] of Object.entries(SKINS)) {
     const a = skinArt(k);
@@ -2740,10 +2772,10 @@ $('#resetNo').addEventListener('click', () => { $('#resetAsk').hidden = true; })
 $('#resetAsk').addEventListener('click', e => { if (e.target.id === 'resetAsk') $('#resetAsk').hidden = true; });
 
 // ---------- timer ----------
-let last = performance.now(), tickN = 0;
+let last = performance.now(), tickN = 0, introOn = false;
 setInterval(() => {
   const now = performance.now();
-  if (S && !S.done && !paused && !generating && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
+  if (S && !S.done && !paused && !generating && !introOn && !document.hidden && $('#newSheet').hidden && $('#setSheet').hidden) {   // the clock waits while New game or Settings is open
     S.elapsed += (now - last) / 1000;
     updateTimer();
     if (++tickN % 5 === 0) persist();
@@ -2772,6 +2804,7 @@ $('#setDone').addEventListener('click', closePanel);
 $('#setSheet').addEventListener('click', e => { if (e.target.id === 'setSheet') closePanel(); });
 $('#pBack').addEventListener('click', () => showPage(pageStack.pop() || 'home', true));
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.go)));
+$('#introRow').addEventListener('click', () => { lsSet('sudoku-pwa-intro', lsGet('sudoku-pwa-intro') === false); buildAppearance(); });   // kept per device
 $('#instantRow').addEventListener('click', () => { settings.instant = !settings.instant; persist(); pushCloud(); render(); buildGameplay(); });
 $('#wGuest').addEventListener('click', () => { $('#welcome').hidden = true; });
 $('#wSignup').addEventListener('click', () => { $('#welcome').hidden = true; acctTab = 'signup'; openPanel('account'); });
@@ -2818,6 +2851,41 @@ applyAppearance();
 if (S && S.puzzle && S.solution && DIFFS[S.diff]) { setupCages(); render(); if (S.done) openNew(); }
 else { S = null; openNew(); }
 updateBadges();
+try { playIntro(); } catch (e) { introOn = introRed = false; $('#intro')?.remove(); setBarColor(); }
+// Opening animation, part 2: the squares grow to cover the screen, and the yellow one moves to the middle and opens into the board.
+function playIntro() {
+  const el = $('#intro');
+  if (!el || el.hidden) { el?.remove(); return; }
+  introOn = introRed = true; setBarColor();
+  const W = el.clientWidth, H = el.clientHeight, b = boardEl.getBoundingClientRect(), sq = [...el.children], bg = 'var(--bg)', m = 66;
+  const box = (l, t, w, h, br, c, more) => ({ left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', borderRadius: br + 'px', background: c, ...more });
+  const go = (x, frames, duration, delay, easing) => x.animate(frames, { duration, delay, easing: easing || 'linear', fill: 'both' });
+  sq.forEach((x, k) => {
+    const row = k / 3 | 0, col = k % 3, x0 = W / 2 + (col - 1) * 22.3 - 7, y0 = H / 2 + (row - 1) * 22.3 - 7;
+    if (k === 2) {
+      const y = '#ffc75c';
+      go(x, [box(x0, y0, 14, 14, 2.5, y, { borderColor: y, easing: 'cubic-bezier(.45,0,.25,1)' }),
+        box(b.left + (b.width - m) / 2, b.top + (b.height - m) / 2, m, m, 9, y, { borderColor: y, offset: .46, easing: 'cubic-bezier(.5,0,.15,1)' }),
+        box(b.left, b.top, b.width, b.height, 12, 'var(--surface)', { borderColor: 'var(--line-strong)' })], 1150, 120);
+      const line = (c, w, at, down) => `linear-gradient(${c},${c}) ${down ? `${at}% 0/${w}px 100%` : `0 ${at}%/100% ${w}px`} no-repeat`;
+      const grid = document.createElement('div');
+      grid.style.cssText = 'position:absolute;inset:0;background:' + [
+        ...[1, 2].flatMap(i => [true, false].map(d => line('var(--line-strong)', 2, i * 100 / 3, d))),
+        ...[1, 2, 4, 5, 7, 8].flatMap(i => [true, false].map(d => line('var(--line)', 1, i * 100 / 9, d)))].join(',');
+      x.append(grid); go(grid, [{ opacity: 0 }, { opacity: 1 }], 380, 950);
+    } else {
+      const r = k === 4 ? 0 : row, c = k === 4 ? 2 : col, w = W / 3, h = H / 3;       // the middle square takes the yellow one's place
+      go(x, [box(x0, y0, 14, 14, 2.5, '#f5eedc', { easing: 'cubic-bezier(.5,0,.2,1)' }), box(c * w + 3, r * h + 3, w - 6, h - 6, 10, bg, { offset: .82 }), box(c * w - 1, r * h - 1, w + 2, h + 2, 0, bg)], 950, 150);
+    }
+  });
+  go(el, [{ backgroundColor: '#5c1221' }, { backgroundColor: bg }], 330, 800, 'ease-in-out');
+  const bar = setTimeout(() => { introRed = false; setBarColor(); }, 950);
+  let over = false;
+  const leave = (ms, wait) => { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, delay: wait, easing: 'ease-in-out', fill: 'forwards' }); setTimeout(end, ms + wait); return a; };
+  const end = () => { if (over) return; over = true; clearTimeout(bar); introOn = introRed = false; setBarColor(); el.remove(); };
+  leave(450, 1500);
+  el.addEventListener('pointerdown', () => leave(150, 0), { once: true });             // a tap skips it
+}
 // Online accounts load after the board is on screen, so a slow connection never leaves the game blank.
 const loadScript = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.append(s); });
 loadScript('firebase-config.js').then(() => loadScript('firebase.js')).then(initCloud).catch(() => {}).finally(() => {
